@@ -5,106 +5,120 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>다정이 - 곁에서 챙겨 드리는 도우미</title>
 <meta name="description" content="전화 예약, 장보기, 기차표, 서류, 약속, 알림까지 자녀처럼 살갑게 챙겨 드리는 도우미 다정이">
-<meta name="theme-color" content="#f6f2ec">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<meta name="theme-color" content="#f2f2f7">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="다정이">
 <style>
-:root{--bg:#f6f2ec;--card:#fff;--ink:#1d1814;--sub:#5d5148;--line:#e6ddd2;--accent:#c8501e;--accent-ink:#fff;--soft:#fdeee3;--tint:#f1ebe3;--warn:#b3261e;--shadow:0 1px 2px rgba(64,40,16,.05),0 6px 20px rgba(64,40,16,.07)}
-@media(prefers-color-scheme:dark){:root{--bg:#151210;--card:#221d19;--ink:#f5eee6;--sub:#c4b7aa;--line:#3b322b;--accent:#f39a63;--accent-ink:#2b1405;--soft:#3b2a1e;--tint:#2c2520;--warn:#ffa08f;--shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25)}}
-*{box-sizing:border-box}
+/* 아이폰 기본 앱(문자, 설정, 미리 알림)의 화면 문법을 따릅니다. 글씨만 어르신용으로 키웠습니다. */
+:root{--bg:#f2f2f7;--card:#fff;--ink:#000;--sub:#636366;--line:#c6c6c8;--accent:#0a6fe0;--accent-ink:#fff;--fill:#e9e9eb;--warn:#d70015;--chatbg:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--ink:#fff;--sub:#a1a1a6;--line:#38383a;--accent:#0a84ff;--fill:#2c2c2e;--warn:#ff6961;--chatbg:#000}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html{font-size:20px;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;line-height:1.6;letter-spacing:-.01em;padding-bottom:calc(116px + env(safe-area-inset-bottom));word-break:keep-all;-webkit-font-smoothing:antialiased}
-main{max-width:600px;margin:0 auto;padding:8px 16px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;line-height:1.5;padding-bottom:calc(96px + env(safe-area-inset-bottom));word-break:keep-all}
+main{max-width:600px;margin:0 auto;padding:0 16px}
 .ic{width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
-header.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;max-width:600px;margin:0 auto;padding:12px 16px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.mascot{width:48px;height:48px;flex:none;border-radius:50%;background:var(--soft);display:grid;place-items:center}
-.mascot svg{width:38px;height:38px}
-.who{flex:1;min-width:0}
-.who h1{font-size:1.15rem;font-weight:800;margin:0;line-height:1.2}
-.who p{margin:0;font-size:.75rem;color:var(--sub)}
-h2{font-size:1.4rem;font-weight:800;letter-spacing:-.025em;margin:18px 2px 12px;line-height:1.35}
-p{margin:8px 2px}
-.sub{color:var(--sub);font-size:.9rem}
-.sect{font-size:.85rem;font-weight:700;color:var(--sub);margin:24px 8px 8px}
-.card{background:var(--card);border-radius:24px;padding:18px;margin:12px 0;box-shadow:var(--shadow)}
-.card h3{margin:0 0 6px;font-size:1.1rem;font-weight:750}
-button,.btn{font:inherit;font-weight:650;letter-spacing:inherit;cursor:pointer;border:0;background:var(--tint);color:var(--ink);border-radius:18px;padding:12px 20px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:58px;transition:transform .08s,opacity .15s}
-button:active,.btn:active{transform:scale(.98)}
-button:disabled{opacity:.5;cursor:default}
+header.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;max-width:600px;margin:0 auto;padding:6px 8px;min-height:52px;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+body[data-view=tab]:not(.chatting) header.top{display:none}
+body[data-view=sub] .mascot,body[data-view=sub] .who{display:none}
+.mascot{border-radius:50%;background:var(--fill);display:grid;place-items:center;flex:none}
+.who h1{margin:0;font-weight:500}
+#homeBtn{color:var(--accent);gap:2px;padding:8px;font-weight:400;min-height:44px}
+h2{font-size:1.65rem;font-weight:700;letter-spacing:-.02em;margin:26px 4px 12px;line-height:1.25}
+p{margin:8px 4px}
+.sub{color:var(--sub);font-size:.85rem}
+.sect{font-size:.8rem;color:var(--sub);margin:26px 16px 7px}
+.card{background:var(--card);border-radius:14px;padding:16px;margin:10px 0}
+.card h3{margin:0 0 6px;font-size:1.05rem;font-weight:600}
+button,.btn{font:inherit;font-weight:600;cursor:pointer;border:0;background:var(--fill);color:var(--accent);border-radius:14px;padding:12px 18px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px}
+button:active,.btn:active{opacity:.6}
+button:disabled{opacity:.4;cursor:default}
 button.primary,.btn.primary{background:var(--accent);color:var(--accent-ink)}
-button.ghost{background:transparent;color:var(--sub);padding:10px 12px}
-button.icon{min-width:48px;min-height:48px;padding:0}
-button.pill{min-height:40px;padding:6px 14px;border-radius:999px;font-size:.78rem;background:var(--card);box-shadow:var(--shadow);color:var(--sub)}
-button.pill[aria-pressed=true]{background:var(--soft);color:var(--accent)}
+button.ghost{background:transparent;font-weight:400}
+button.icon{min-width:44px;min-height:44px;padding:0;color:var(--sub)}
 button:focus-visible,.btn:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.list{padding:6px 10px}
-.rowitem{display:flex;width:100%;justify-content:flex-start;text-align:left;background:transparent;border-radius:16px;padding:10px 6px;gap:14px;min-height:68px;font-size:1.05rem}
-.rowitem{position:relative}
-.rowitem+.rowitem::before{content:"";position:absolute;top:0;left:68px;right:6px;height:1px;background:var(--line)}
-.chip{width:48px;height:48px;border-radius:15px;background:var(--soft);color:var(--accent);display:grid;place-items:center;flex:none}
+.list{padding:0 0 0 16px}
+.rowitem{position:relative;display:flex;width:100%;justify-content:flex-start;text-align:left;background:transparent;color:var(--ink);font-weight:400;border-radius:0;padding:10px 14px 10px 0;gap:14px;min-height:64px}
+.rowitem+.rowitem::before{content:"";position:absolute;top:0;left:54px;right:0;height:.5px;background:var(--line)}
+.chip{width:40px;height:40px;border-radius:10px;color:#fff;display:grid;place-items:center;flex:none}
+.chip .ic{width:1.25rem;height:1.25rem;stroke-width:2}
 .grow{flex:1;min-width:0}
-.chev{color:var(--line);width:1.1em;height:1.1em;stroke-width:2.4}
-input,textarea{font:inherit;letter-spacing:inherit;width:100%;padding:14px 16px;border:2px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);min-height:62px}
-input:focus,textarea:focus{border-color:var(--accent);outline:0}
+.chev{color:var(--line);width:.9em;height:.9em;stroke-width:2.6}
+input,textarea{font:inherit;width:100%;padding:14px 16px;border:0;border-radius:14px;background:var(--card);color:var(--ink);min-height:60px}
 textarea{min-height:130px;resize:vertical}
-label{display:block;font-weight:650;margin:16px 2px 8px}
-.prog{height:8px;border-radius:4px;background:var(--line);margin:6px 2px 0;overflow:hidden}
-.prog i{display:block;height:100%;border-radius:4px;background:var(--accent)}
-.script{white-space:pre-wrap;background:var(--soft);border-radius:18px;padding:18px;font-size:1.05rem;margin:10px 0}
+.card input,.card textarea{background:var(--bg)}
+label{display:block;margin:18px 4px 8px}
+.prog{height:4px;border-radius:2px;background:var(--fill);margin:4px 4px 0;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--accent)}
+.script{white-space:pre-wrap;background:var(--card);border-radius:14px;padding:16px;margin:10px 0}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .row.col{flex-direction:column}
 .row.col>*{width:100%}
-.task{display:flex;gap:14px;align-items:center;padding:14px 12px 14px 18px}
-.task input[type=checkbox]{appearance:none;-webkit-appearance:none;width:34px;height:34px;min-height:0;padding:0;border:2.5px solid var(--sub);border-radius:50%;flex:none;cursor:pointer;background:var(--card) center/22px no-repeat}
-.task input[type=checkbox]:checked{border-color:var(--accent);background-color:var(--accent);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E")}
-.task .t{flex:1;min-width:0;overflow-wrap:anywhere;margin:0;font-weight:500}
-.task.done .t{color:var(--sub);text-decoration:line-through}
-.due{display:flex;align-items:center;gap:5px;font-size:.82rem;font-weight:500;color:var(--sub)}
-.due.late{color:var(--warn);font-weight:700}
-.note{font-size:.82rem;color:var(--sub);margin:20px 8px;padding-left:12px;border-left:3px solid var(--line)}
-.radio{display:flex;gap:14px;align-items:center;padding:14px 18px;border:2px solid var(--line);border-radius:18px;margin:8px 0;font-weight:500;background:var(--card);min-height:62px;cursor:pointer}
-.radio:has(input:checked){border-color:var(--accent);background:var(--soft);font-weight:700}
-.radio input{width:26px;height:26px;min-height:0;flex:none;accent-color:var(--accent)}
-nav.tabs{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:576px;margin:0 auto;background:var(--card);border-radius:28px;box-shadow:var(--shadow),0 0 0 1px var(--line);display:flex;padding:6px;gap:2px;z-index:6}
-nav.tabs button{flex:1;background:transparent;border-radius:22px;flex-direction:column;gap:2px;padding:8px 0;font-size:.74rem;font-weight:600;color:var(--sub);min-height:64px}
-nav.tabs .ic{width:1.5rem;height:1.5rem}
-nav.tabs button[aria-current=page]{background:var(--soft);color:var(--accent);font-weight:800}
-#toast{position:fixed;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:14px 22px;border-radius:20px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;width:max-content;max-width:92vw;text-align:center;z-index:9;box-shadow:var(--shadow)}
+.task{display:flex;gap:14px;align-items:center;padding:12px 8px 12px 16px;margin:0;border-radius:0;position:relative}
+.task:first-of-type{border-radius:14px 14px 0 0}.task:last-of-type{border-radius:0 0 14px 14px}.task:only-of-type{border-radius:14px}
+.task+.task::before{content:"";position:absolute;top:0;left:64px;right:0;height:.5px;background:var(--line)}
+.task input[type=checkbox]{appearance:none;-webkit-appearance:none;width:32px;height:32px;min-height:0;padding:0;border:2px solid var(--line);border-radius:50%;flex:none;cursor:pointer;background:transparent center/20px no-repeat}
+.task input[type=checkbox]:checked{border-color:var(--accent);background-color:var(--accent);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E")}
+.task .t{flex:1;min-width:0;overflow-wrap:anywhere;margin:0}
+.task.done .t{color:var(--sub)}
+.due{display:block;font-size:.8rem;color:var(--sub)}
+.due .ic{display:none}
+.due.late{color:var(--warn)}
+.note{font-size:.75rem;color:var(--sub);margin:8px 16px 20px;line-height:1.45}
+.group{background:var(--card);border-radius:14px;padding-left:16px;margin:8px 0}
+.radio{position:relative;display:flex;align-items:center;gap:12px;padding:12px 48px 12px 0;margin:0;min-height:60px;cursor:pointer}
+.radio+.radio{border-top:.5px solid var(--line)}
+.radio input{position:absolute;opacity:0;width:100%;height:100%;left:0;top:0;min-height:0;margin:0;cursor:pointer}
+.radio:has(input:checked)::after{content:"";position:absolute;right:16px;top:50%;width:22px;height:22px;margin-top:-11px;background:var(--accent);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 12.5 5.5 5.5L20 6.5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 12.5 5.5 5.5L20 6.5'/%3E%3C/svg%3E") center/contain no-repeat}
+.radio:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:-3px;border-radius:10px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:center;padding:4px 4px env(safe-area-inset-bottom);background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:.5px solid var(--line)}
+nav.tabs button{flex:1;max-width:150px;background:transparent;border-radius:10px;flex-direction:column;gap:1px;padding:6px 0 4px;font-size:.7rem;font-weight:500;color:var(--sub);min-height:60px}
+nav.tabs .ic{width:1.5rem;height:1.5rem;stroke-width:1.7}
+nav.tabs button[aria-current=page]{color:var(--accent)}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(40,40,42,.94);color:#fff;padding:12px 20px;border-radius:14px;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .2s;width:max-content;max-width:92vw;text-align:center;z-index:9}
 #toast.on{opacity:1}
-.chat{display:flex;flex-direction:column;gap:10px}
-.chat .pill{align-self:flex-end}
-.botrow{display:flex;gap:8px;align-items:flex-end;max-width:94%}
-.mini{width:36px;height:36px;flex:none;border-radius:50%}
-.mini:not(:empty){background:var(--soft);display:grid;place-items:center}
-.mini svg{width:28px;height:28px}
-.msg{padding:13px 18px;border-radius:24px;white-space:pre-wrap;overflow-wrap:anywhere;animation:pop .22s ease-out}
-.msg.me{align-self:flex-end;max-width:86%;background:var(--accent);color:var(--accent-ink);border-bottom-right-radius:8px}
-.msg.bot{background:var(--card);box-shadow:var(--shadow);border-bottom-left-radius:8px}
-.chat>.card{margin:2px 0 2px 44px;animation:pop .22s ease-out}
-.chat .rowitem{font-size:.95rem;font-weight:600;min-height:60px}
-.dots{display:inline-flex;gap:6px;padding:8px 2px}
+.chat{display:flex;flex-direction:column;position:relative;z-index:0;padding:0 10px;overflow-x:clip}
+.stamp{align-self:center;font-size:.65rem;color:var(--sub);margin:10px 0 8px}
+.msg{position:relative;max-width:78%;padding:9px 16px;border-radius:22px;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:2px}
+.msg.tail{margin-bottom:10px}
+.msg.me{align-self:flex-end;background:var(--accent);color:var(--accent-ink)}
+.msg.bot{align-self:flex-start;background:var(--fill)}
+.msg.tail::before,.msg.tail::after{content:"";position:absolute;bottom:0;height:20px;z-index:-1}
+.msg.me.tail::before{right:-7px;width:20px;background:var(--accent);border-bottom-left-radius:16px 14px}
+.msg.me.tail::after{right:-26px;width:26px;background:var(--chatbg);border-bottom-left-radius:10px}
+.msg.bot.tail::before{left:-7px;width:20px;background:var(--fill);border-bottom-right-radius:16px 14px}
+.msg.bot.tail::after{left:-26px;width:26px;background:var(--chatbg);border-bottom-right-radius:10px}
+.chat>.card{align-self:flex-start;width:86%;margin:2px 0 10px;background:var(--fill);border-radius:22px}
+.chat>.card .script{background:var(--chatbg)}
+.chat>.card button:not(.primary),.chat>.card .btn:not(.primary),.chat>.card input{background:var(--chatbg)}
+.quick{align-self:flex-end;max-width:78%;min-height:0;margin-top:6px;padding:9px 16px;border-radius:22px;background:transparent;box-shadow:inset 0 0 0 1.5px var(--accent);font-weight:400;text-align:left}
+.dots{display:inline-flex;gap:5px;padding:9px 0}
 .dots i{width:9px;height:9px;border-radius:50%;background:var(--sub);animation:blink 1.2s infinite}
 .dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
-@keyframes blink{0%,60%,100%{opacity:.25}30%{opacity:1}}
-@keyframes pop{from{opacity:0;transform:translateY(6px)}}
-#chatBar{position:fixed;left:12px;right:12px;bottom:calc(102px + env(safe-area-inset-bottom));z-index:6}
-#chatBar form{display:flex;align-items:center;gap:6px;max-width:576px;margin:0 auto;background:var(--card);border-radius:999px;padding:6px;box-shadow:var(--shadow),0 0 0 1px var(--line)}
-#chatBar input{flex:1;min-width:0;border:0;background:transparent;min-height:52px;padding:0 10px}
+@keyframes blink{0%,60%,100%{opacity:.3}30%{opacity:1}}
+#chatBar{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:6;padding:8px 10px;background:color-mix(in srgb,var(--chatbg) 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+#chatBar form{display:flex;align-items:center;gap:6px;max-width:580px;margin:0 auto}
+#chatBar .field{flex:1;min-width:0;display:flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:3px 3px 3px 16px}
+#chatBar input{flex:1;min-width:0;border-radius:0;background:transparent;min-height:42px;padding:0}
 #chatBar input:focus-visible{outline:0}
-#chatBar form:focus-within{box-shadow:var(--shadow),0 0 0 2.5px var(--accent)}
-button.round{width:52px;height:52px;min-height:0;padding:0;border-radius:50%;flex:none}
-body.chatting{padding-bottom:calc(196px + env(safe-area-inset-bottom))}
-body.chatting #toast{bottom:calc(176px + env(safe-area-inset-bottom))}
+#chatBar .field:focus-within{border-color:var(--accent)}
+button.round{width:42px;height:42px;min-height:0;padding:0;border-radius:50%;flex:none}
+#chatBar .mic{width:46px;height:46px;background:transparent;color:var(--sub)}
+#chatBar .mic .ic{width:1.5rem;height:1.5rem}
+body.chatting{background:var(--chatbg);padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+body.chatting header.top{flex-direction:column;gap:3px;padding:8px;background:color-mix(in srgb,var(--bg) 85%,transparent);border-bottom:.5px solid var(--line)}
+body.chatting .mascot{width:54px;height:54px}
+body.chatting .mascot svg{width:42px;height:42px}
+body.chatting .who h1{font-size:.62rem}
+body.chatting #toast{bottom:calc(150px + env(safe-area-inset-bottom))}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header class="top"><span class="mascot"></span><div class="who"><h1>다정이</h1><p>곁에서 챙겨 드려요</p></div><button class="ghost" data-go="chat" id="homeBtn" hidden></button></header>
+<header class="top"><span class="mascot"></span><div class="who"><h1>다정이</h1></div><button class="ghost" data-go="chat" id="homeBtn" hidden></button></header>
 <main id="app"></main>
 <nav class="tabs" aria-label="메뉴"></nav>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -449,6 +463,7 @@ function render() {
   if (tab) document.querySelector(`nav.tabs [data-go=${tab}]`).setAttribute('aria-current', 'page');
   $('#homeBtn').hidden = !!tab;
   document.body.classList.toggle('chatting', view.name === 'chat');
+  document.body.dataset.view = tab ? 'tab' : 'sub';
   $('#app').innerHTML = VIEWS[view.name]();
   if (view.name === 'chat') window.scrollTo(0, document.body.scrollHeight);
 }
@@ -461,31 +476,29 @@ function taskHtml(t) {
       ${t.when ? `<span class="due ${isLate(t) ? 'late' : ''}">${ic('clock')}${esc(fmt(t.when))}${isLate(t) ? ' · 시간이 지났어요' : ''}</span>` : ''}</label>
     <button class="ghost icon" data-del="${t.id}" aria-label="${esc(t.title)} 지우기">${ic('x')}</button></div>`;
 }
-const rowItem = a => `<button class="rowitem" data-act="${a}"><span class="chip">${ic(ACTIONS[a].icon)}</span><span class="grow">${ACTIONS[a].title}</span>${ic('chev', 'chev')}</button>`;
-const SUGGEST = [['calplus', '병원에 예약 전화를 하고 싶어요'], ['cart', '물건을 싸게 사고 싶어요'], ['bell', '약 먹을 시간을 알려 주세요'], ['help', '무엇을 도와줄 수 있나요?']];
+const TINT = {reserve: '#34a853', cs: '#5856d6', hello: '#e8365d', price: '#f08c00', track: '#a2845e', book: '#0a6fe0', depart: '#2a9db5', meet: '#a550d6', remind: '#e5484d', docs: '#7c7c82', reply: '#0a6fe0'};
+const rowItem = a => `<button class="rowitem" data-act="${a}"><span class="chip" style="background:${TINT[a]}">${ic(ACTIONS[a].icon)}</span><span class="grow">${ACTIONS[a].title}</span>${ic('chev', 'chev')}</button>`;
+const SUGGEST = ['병원에 예약 전화를 하고 싶어요', '물건을 싸게 사고 싶어요', '약 먹을 시간을 알려 주세요', '무엇을 도와줄 수 있나요?'];
+const STARTED = '오늘 ' + new Date().toLocaleTimeString('ko-KR', {hour: 'numeric', minute: '2-digit'});
 const VIEWS = {
   chat() {
     const h = new Date().getHours(), hello = h < 11 ? '안녕히 주무셨어요' : h < 18 ? '안녕하세요' : '저녁은 드셨어요';
     const due = tasks.filter(t => !t.done && (isToday(t) || isLate(t))).length;
-    const bot = (html, face) => `<div class="botrow"><span class="mini">${face ? MASCOT : ''}</span><div class="msg bot">${html}</div></div>`;
-    let afterBot = true;
-    const items = chatLog.map((m, i) => {
-      if (m.card) { afterBot = false; return cardHtml(m.card, i); }
-      if (m.codeForm) { afterBot = false; return `<form id="codeForm" class="card"><label for="code" style="margin-top:0">가족 암호를 적어 주세요</label><input id="code" required autocomplete="off"><div class="row col"><button class="primary">확인</button></div></form>`; }
-      if (m.who === 'me') { afterBot = false; return `<div class="msg me">${esc(m.text)}</div>`; }
-      const out = bot(esc(m.text), !afterBot); afterBot = true; return out;
-    }).join('');
+    const seq = [{who: 'bot', html: `${profile.name ? `${esc(profile.name)}님, ` : ''}${hello}? 다정이예요.`}, {who: 'bot', html: `무엇을 도와드릴까요? 편하게 말씀해 주세요.${due ? `\n오늘 챙기실 일이 ${due}가지 있어요.` : ''}`}];
+    chatLog.forEach((m, i) => seq.push(m.card ? {html: cardHtml(m.card, i)}
+      : m.codeForm ? {html: '<form id="codeForm" class="card"><label for="code" style="margin-top:0">가족 암호를 적어 주세요</label><input id="code" required autocomplete="off"><div class="row col"><button class="primary">확인</button></div></form>'}
+      : {who: m.who, html: esc(m.text)}));
+    if (busy) seq.push({who: 'bot', html: '<span class="dots" role="status" aria-label="알아보고 있어요"><i></i><i></i><i></i></span>'});
     return `<div class="chat">
-      ${canSpeak ? `<button class="pill" data-voice aria-pressed="${voiceOn}">${ic('speaker')}답을 소리로 듣기 ${voiceOn ? '켜짐' : '꺼짐'}</button>` : ''}
-      ${bot(`${profile.name ? `${esc(profile.name)}님, ` : ''}${hello}?\n무엇을 도와드릴까요? 편하게 말씀해 주세요.${due ? `\n\n오늘 챙기실 일이 ${due}가지 있어요.` : ''}`, true)}
-      ${chatLog.length ? '' : `<div class="card list">${SUGGEST.map(([icon, t]) => `<button class="rowitem" data-say="${t}"><span class="chip">${ic(icon)}</span><span class="grow">${t}</span></button>`).join('')}</div>`}
-      ${items}
-      ${busy ? bot('<span class="dots" role="status" aria-label="알아보고 있어요"><i></i><i></i><i></i></span>', !afterBot) : ''}
+      <p class="stamp">${esc(STARTED)}</p>
+      ${canSpeak ? `<button class="ghost" data-voice aria-pressed="${voiceOn}" style="align-self:center;min-height:40px;padding:4px 12px;font-size:.7rem;margin-bottom:8px">${ic('speaker')}답을 소리로 듣기 ${voiceOn ? '켜짐' : '꺼짐'}</button>` : ''}
+      ${seq.map((m, i) => m.who ? `<div class="msg ${m.who}${seq[i + 1]?.who === m.who ? '' : ' tail'}">${m.html}</div>` : m.html).join('')}
+      ${chatLog.length ? '' : `${SUGGEST.map(t => `<button class="quick" data-say="${t}">${t}</button>`).join('')}`}
     </div>
     <div id="chatBar"><form id="chatForm">
-      ${SR ? `<button type="button" class="round" data-mic="chatInput" aria-label="말로 하기">${ic('mic')}</button>` : ''}
-      <input id="chatInput" aria-label="다정이에게 할 말" placeholder="여기에 적으세요" autocomplete="off" ${busy ? 'disabled' : ''}>
-      <button class="round primary" aria-label="보내기" ${busy ? 'disabled' : ''}>${ic('send')}</button></form></div>`;
+      ${SR ? `<button type="button" class="round mic" data-mic="chatInput" aria-label="말로 하기">${ic('mic')}</button>` : ''}
+      <div class="field"><input id="chatInput" aria-label="다정이에게 할 말" placeholder="문자 쓰듯 적으세요" autocomplete="off" ${busy ? 'disabled' : ''}>
+      <button class="round primary" aria-label="보내기" ${busy ? 'disabled' : ''}>${ic('send')}</button></div></form></div>`;
   },
   home() {
     const open = tasks.filter(t => !t.done);
@@ -501,7 +514,7 @@ const VIEWS = {
     const val = esc(view.vals[f.k] ?? (f.remember ? profile.name : ''));
     const common = `id="f_${f.k}" name="${f.k}"`;
     const input = f.type === 'select'
-      ? f.opts.map((o, i) => `<label class="radio"><input type="radio" name="${f.k}" value="${esc(o)}" ${(view.vals[f.k] ? view.vals[f.k] === o : !i) ? 'checked' : ''}>${esc(o)}</label>`).join('')
+      ? `<div class="group">${f.opts.map((o, i) => `<label class="radio"><input type="radio" name="${f.k}" value="${esc(o)}" ${(view.vals[f.k] ? view.vals[f.k] === o : !i) ? 'checked' : ''}>${esc(o)}</label>`).join('')}</div>`
       : f.type === 'textarea' ? `<textarea ${common} placeholder="${esc(f.ph || '')}">${val}</textarea>`
       : `<input ${common} type="${f.type || 'text'}" ${f.type === 'number' ? 'inputmode="numeric" min="0"' : ''} placeholder="${esc(f.ph || '')}" value="${val}" autocomplete="off">`;
     const mic = SR && (!f.type || f.type === 'textarea') ? `<div class="row"><button type="button" data-mic="f_${f.k}">${ic('mic')}말로 하기</button></div>` : '';
@@ -536,9 +549,9 @@ const VIEWS = {
     const perm = 'Notification' in window ? Notification.permission : 'unsupported';
     return `<h2>챙길 일</h2>
       ${perm === 'default' ? `<div class="card"><p style="margin-top:0">시간이 되면 소리로 알려 드릴까요?</p><div class="row col"><button class="primary" data-notify>${ic('bell')}네, 알려 주세요</button></div></div>` : ''}
-      ${open.length ? '<p class="sub">다 하신 일은 동그라미를 눌러 주세요.</p>' + open.map(taskHtml).join('') : '<div class="card"><p style="margin:0">남은 일이 없어요. 편히 쉬세요.</p></div>'}
+      ${open.length ? '<p class="sub">다 하신 일은 동그라미를 눌러 주세요.</p>' + `<div>${open.map(taskHtml).join('')}</div>` : '<div class="card"><p style="margin:0">남은 일이 없어요. 편히 쉬세요.</p></div>'}
       <div class="row col"><button class="primary" data-act="remind">${ic('plus')}챙길 일 적기</button></div>
-      ${done.length ? `<p class="sect">다 하신 일</p>${done.map(taskHtml).join('')}<div class="row col"><button data-cleardone>다 하신 일 지우기</button></div>` : ''}
+      ${done.length ? `<p class="sect">다 하신 일</p><div>${done.map(taskHtml).join('')}</div><div class="row col"><button data-cleardone>다 하신 일 지우기</button></div>` : ''}
       <p class="note">알림은 다정이를 켜 두셨을 때 울려요. 병원처럼 꼭 지켜야 하는 날은 가족에게도 한 번 알려 두세요.</p>`;
   },
   watch() {
@@ -556,8 +569,8 @@ const VIEWS = {
     return `<h2>${esc(i.from)}님이 약속을 잡자고 하세요</h2>
       <div class="script">${esc(i.title)}</div>
       <form id="inviteForm"><label>편한 때를 골라 주세요</label>
-        ${i.slots.map((s, n) => `<label class="radio"><input type="radio" name="slot" value="${n}" ${n ? '' : 'checked'}>${esc(fmt(s))}</label>`).join('')}
-        ${i.places.length ? `<label>만날 곳</label>${i.places.map((p, n) => `<label class="radio"><input type="radio" name="place" value="${n}" ${n ? '' : 'checked'}>${esc(p)}</label>`).join('')}` : ''}
+        <div class="group">${i.slots.map((s, n) => `<label class="radio"><input type="radio" name="slot" value="${n}" ${n ? '' : 'checked'}>${esc(fmt(s))}</label>`).join('')}</div>
+        ${i.places.length ? `<label>만날 곳</label><div class="group">${i.places.map((p, n) => `<label class="radio"><input type="radio" name="place" value="${n}" ${n ? '' : 'checked'}>${esc(p)}</label>`).join('')}</div>` : ''}
         <label for="i_name">성함을 적어 주세요</label><input id="i_name" name="name" required value="${esc(profile.name)}">
         <div class="row col" style="margin-top:22px"><button class="primary">이때로 할게요</button></div></form>
       <p class="note">맞는 때가 없으면 ${esc(i.from)}님께 전화로 말씀해 주세요.</p>`;
