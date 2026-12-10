@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>다정이 - 곁에서 챙겨 드리는 도우미</title>
+<meta name="description" content="전화 예약, 장보기, 기차표, 서류, 약속, 알림까지 자녀처럼 살갑게 챙겨 드리는 도우미 다정이">
+<meta name="theme-color" content="#b4451f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="다정이">
+<style>
+:root{--bg:#fbf6ee;--card:#fff;--ink:#1f1a16;--sub:#57493e;--line:#d6c8b8;--accent:#b4451f;--accent-ink:#fff;--soft:#fbe6d8;--warn:#a3210f}
+@media(prefers-color-scheme:dark){:root{--bg:#171310;--card:#221c18;--ink:#f6efe7;--sub:#cdbfb1;--line:#4a3d33;--accent:#f2a47c;--accent-ink:#2a1408;--soft:#3a2a20;--warn:#ff9c85}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{font-size:20px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;line-height:1.6;padding-bottom:calc(96px + env(safe-area-inset-bottom));word-break:keep-all}
+main{max-width:600px;margin:0 auto;padding:12px 16px}
+header.top{display:flex;align-items:center;gap:8px;max-width:600px;margin:0 auto;padding:16px 16px 0}
+header.top h1{font-size:1.5rem;margin:0;flex:1}
+h2{font-size:1.3rem;margin:22px 0 10px;line-height:1.4}
+p{margin:8px 0}
+.sub{color:var(--sub);font-size:.9rem}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.card h3{margin:0 0 4px;font-size:1.1rem}
+button,.btn{font:inherit;font-weight:600;cursor:pointer;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:12px 20px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:60px}
+button.primary,.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.big{display:flex;width:100%;justify-content:flex-start;text-align:left;background:var(--soft);border-color:transparent;margin-top:10px;font-size:1.05rem}
+button.big .e{font-size:1.5rem}
+button.ghost{border-color:transparent;background:transparent;color:var(--sub);padding:10px;min-width:52px}
+button:focus-visible,.btn:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input,textarea{font:inherit;width:100%;padding:14px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);min-height:60px}
+textarea{min-height:120px;resize:vertical}
+label{display:block;font-weight:600;margin:16px 0 8px}
+.script{white-space:pre-wrap;background:var(--soft);border-radius:16px;padding:18px;font-size:1.05rem;margin:12px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.row.col{flex-direction:column}
+.row.col>*{width:100%}
+.task{display:flex;gap:12px;align-items:flex-start}
+.task input[type=checkbox]{width:32px;height:32px;min-height:0;margin-top:2px;flex:none;accent-color:var(--accent)}
+.task .t{flex:1;min-width:0;overflow-wrap:anywhere;margin:0;font-weight:400}
+.task.done .t{color:var(--sub);text-decoration:line-through}
+.due{font-size:.85rem;color:var(--sub)}
+.due.late{color:var(--warn);font-weight:700}
+.note{font-size:.85rem;color:var(--sub);border-left:4px solid var(--line);padding-left:12px;margin:18px 0}
+.radio{display:flex;gap:12px;align-items:center;padding:14px;border:2px solid var(--line);border-radius:14px;margin:8px 0;font-weight:400;background:var(--card);min-height:60px}
+.radio:has(input:checked){border-color:var(--accent);background:var(--soft);font-weight:600}
+.radio input{width:26px;height:26px;min-height:0;flex:none;accent-color:var(--accent)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;max-width:200px;border:0;border-radius:0;background:transparent;flex-direction:column;gap:0;padding:8px 0;font-size:.85rem;color:var(--sub);min-height:76px}
+nav.tabs button span{font-size:1.4rem}
+nav.tabs button[aria-current=page]{color:var(--accent);font-weight:800;box-shadow:inset 0 4px 0 var(--accent)}
+#toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:14px 20px;border-radius:16px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;width:max-content;max-width:92vw;text-align:center}
+#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><h1>🧡 다정이</h1><button class="ghost" data-go="home" id="homeBtn" hidden>← 처음으로</button></header>
+<main id="app"></main>
+<nav class="tabs" aria-label="메뉴">
+  <button data-go="home"><span>🏠</span>처음</button>
+  <button data-go="tasks"><span>✅</span>챙길 일</button>
+  <button data-go="watch"><span>👀</span>지켜보기</button>
+</nav>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+/* ---------- 유틸 ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const q = encodeURIComponent;
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const fmt = v => { if (!v) return ''; const d = new Date(v); return isNaN(d) ? '' : d.toLocaleString('ko-KR', {month:'long', day:'numeric', weekday:'long', hour:'numeric', minute:'2-digit'}); };
+const toLocalInput = d => { const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
+const won = n => Number(n).toLocaleString('ko-KR') + '원';
+const enc = o => btoa(unescape(q(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const dec = s => { try { return JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))))); } catch { return null; } };
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem('dajeong.' + k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('dajeong.' + k, JSON.stringify(v)); } catch {} }
+};
+let toastTimer;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 3500); }
+async function copy(text) { try { await navigator.clipboard.writeText(text); toast('복사해 뒀어요. 붙여 넣으시면 돼요'); } catch { toast('복사가 안 됐어요. 글자를 길게 눌러 복사해 주세요'); } }
+async function share(text, url) {
+  if (navigator.share) { try { await navigator.share({title: '다정이', text, url}); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  copy(url ? `${text}\n${url}` : text);
+}
+function ics(title, when, place) {
+  const z = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const s = new Date(when), e = new Date(s.getTime() + 3600e3);
+  const clean = t => String(t || '').replace(/[\\;,]/g, '\\$&').replace(/\r?\n/g, '\\n');
+  const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Dajeong//KO', 'BEGIN:VEVENT', `UID:${uid()}@dajeong`, `DTSTAMP:${z(new Date())}`, `DTSTART:${z(s)}`, `DTEND:${z(e)}`, `SUMMARY:${clean(title)}`, place ? `LOCATION:${clean(place)}` : '', 'END:VEVENT', 'END:VCALENDAR'].filter(Boolean).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([body], {type: 'text/calendar'}));
+  a.download = '다정이-일정.ics'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+const naver = s => 'https://search.naver.com/search.naver?query=' + q(s);
+const telHref = p => 'tel:' + p.replace(/[^\d+]/g, '');
+
+/* 소리 내어 읽기 · 말로 적기 (지원하는 기기에서만 버튼이 보여요) */
+const canSpeak = 'speechSynthesis' in window;
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function speak(text) {
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text.replace(/[·👉]/g, ' ')); u.lang = 'ko-KR'; u.rate = 0.9;
+  speechSynthesis.speak(u);
+}
+function listen(input) {
+  const rec = new SR(); rec.lang = 'ko-KR';
+  toast('듣고 있어요. 편하게 말씀해 주세요');
+  rec.onresult = e => { input.value = (input.value ? input.value + ' ' : '') + e.results[0][0].transcript; input.focus(); };
+  rec.onerror = () => toast('잘 못 들었어요. 다시 한번 눌러 주세요');
+  rec.start();
+}
+
+/* ---------- 데이터 ---------- */
+let tasks = store.get('tasks', []);
+let watches = store.get('watches', []);
+const profile = store.get('profile', {name: ''});
+const saveTasks = () => store.set('tasks', tasks);
+function addTask(t) { const task = {id: uid(), done: false, created: Date.now(), ...t}; tasks.unshift(task); saveTasks(); return task; }
+
+/* ---------- 다정이가 도와 드리는 일 ---------- */
+const NAME = {k: 'name', label: '성함이 어떻게 되세요?', ph: '예: 김영희', remember: true, opt: true};
+const PHONE = {k: 'phone', label: '전화번호를 아시면 적어 주세요', type: 'tel', ph: '예: 02-123-4567', opt: true, hint: '모르시면 비워 두세요. 제가 찾아 드릴게요.'};
+const callLinks = (place, phone) => phone
+  ? [{label: '📞 지금 전화 걸기', href: telHref(phone), primary: true}]
+  : [{label: '🔎 전화번호 찾아보기', href: naver(place + ' 전화번호'), primary: true}];
+const ACTIONS = {
+  reserve: {
+    title: '병원 · 식당 예약 전화', emoji: '🏥',
+    fields: [{k: 'place', label: '어디에 예약하실 건가요?', ph: '예: ○○내과, △△식당'}, PHONE, {k: 'when', label: '언제로 잡아 드릴까요?', type: 'datetime-local'}, {k: 'people', label: '몇 분이 가세요?', type: 'number', ph: '예: 2', opt: true}, NAME, {k: 'memo', label: '따로 부탁하실 말씀이 있으세요?', type: 'textarea', ph: '예: 무릎이 아파서요, 조용한 자리로 부탁해요', opt: true}],
+    run: v => ({
+      heading: `${v.place} 예약 전화`, lead: '전화가 연결되면 아래 글을 그대로 읽으시면 돼요.',
+      text: `안녕하세요, 예약하려고 전화드렸습니다.\n${fmt(v.when)}에${v.people ? ` ${v.people}명` : ''} 예약할 수 있을까요?\n${v.name ? `예약하는 사람 이름은 ${v.name}입니다.\n` : ''}${v.memo ? `그리고 부탁드릴 게 있는데요, ${v.memo}\n` : ''}네, 감사합니다.`,
+      links: callLinks(v.place, v.phone),
+      task: {title: `${v.place} 가는 날`, when: v.when, place: v.place}
+    })
+  },
+  cs: {
+    title: '고객센터 문의 · 환불', emoji: '🎧',
+    fields: [{k: 'place', label: '어느 회사에 연락하실 건가요?', ph: '예: ○○홈쇼핑'}, PHONE, {k: 'type', label: '어떤 일로 연락하세요?', type: 'select', opts: ['물어볼 게 있어요', '돈을 돌려받고 싶어요', '주문을 취소하고 싶어요', '물건을 바꾸거나 돌려보내고 싶어요']}, {k: 'content', label: '무슨 일이 있으셨어요?', type: 'textarea', ph: '예: 받은 물건이 깨져 있었어요'}, {k: 'order', label: '주문번호를 아시면 적어 주세요', ph: '모르시면 비워 두세요', opt: true}, NAME],
+    run: v => {
+      const kind = {'물어볼 게 있어요': ['문의', '확인 부탁드립니다.'], '돈을 돌려받고 싶어요': ['환불', '환불해 주시고, 돈이 언제 들어오는지도 알려 주세요.'], '주문을 취소하고 싶어요': ['주문 취소', '주문을 취소해 주세요.'], '물건을 바꾸거나 돌려보내고 싶어요': ['교환·반품', '교환이나 반품을 어떻게 하면 되는지 알려 주세요.']}[v.type];
+      return {
+        heading: `${v.place} ${kind[0]} 전화`, lead: '상담원이 받으면 아래 글을 그대로 읽으시면 돼요.',
+        text: [`안녕하세요, ${kind[0]} 때문에 전화드렸습니다.`, v.name && `주문한 사람 이름은 ${v.name}입니다.`, v.order && `주문번호는 ${v.order}입니다.`, v.content, kind[1], '처리 결과는 문자로도 보내 주실 수 있을까요?'].filter(Boolean).join('\n'),
+        links: callLinks(v.place + ' 고객센터', v.phone),
+        task: {title: `${v.place} ${kind[0]} 잘 됐는지 확인하기`}
+      };
+    }
+  },
+  hello: {
+    title: '가족 · 지인에게 전화', emoji: '💬',
+    fields: [{k: 'who', label: '누구에게 전화하실 건가요?', ph: '예: 큰딸, 박 여사'}, {...PHONE, hint: '적어 두시면 버튼 한 번으로 걸 수 있어요.'}, {k: 'memo', label: '잊지 않고 전할 말씀이 있으세요?', type: 'textarea', ph: '예: 이번 주말에 올 수 있는지', opt: true}, {k: 'when', label: '언제 전화하실 건가요?', type: 'datetime-local', opt: true, hint: '시간을 정해 두시면 그때 알려 드릴게요.'}],
+    run: v => ({
+      heading: `${v.who}에게 전화`, lead: '통화하실 때 이것만 챙기시면 돼요.',
+      text: `· 안부 인사${v.memo ? `\n· ${v.memo}` : ''}\n· 다음에 또 연락하자는 말씀`,
+      links: v.phone ? [{label: '📞 지금 전화 걸기', href: telHref(v.phone), primary: true}] : [],
+      task: {title: `${v.who}에게 전화하기`, when: v.when}
+    })
+  },
+  price: {
+    title: '물건 싸게 사기', emoji: '🛒',
+    fields: [{k: 'item', label: '어떤 물건을 찾으세요?', ph: '예: 전기장판, 무릎 보호대'}, {k: 'want', label: '얼마쯤이면 사실 건가요?', type: 'number', ph: '예: 50000', opt: true}],
+    run: v => ({
+      heading: `${v.item} 값 비교`, lead: '아래 버튼을 누르면 가게별 값을 바로 보실 수 있어요.',
+      text: `찾는 물건: ${v.item}${v.want ? `\n생각하신 값: ${won(v.want)}` : ''}`,
+      links: [{label: '네이버쇼핑에서 보기', href: 'https://search.shopping.naver.com/search/all?query=' + q(v.item), primary: true}, {label: '쿠팡에서 보기', href: 'https://www.coupang.com/np/search?q=' + q(v.item)}, {label: '다나와에서 보기', href: 'https://search.danawa.com/dsearch.php?query=' + q(v.item)}],
+      task: {title: `${v.item} 값 다시 알아보기${v.want ? ` (${won(v.want)} 아래면 사기)` : ''}`}
+    })
+  },
+  track: {
+    title: '택배 어디쯤 왔나 보기', emoji: '📦',
+    fields: [{k: 'carrier', label: '어느 택배 회사인가요?', type: 'select', opts: ['CJ대한통운', '한진택배', '롯데택배', '우체국택배', '로젠택배']}, {k: 'no', label: '운송장 번호를 적어 주세요', ph: '문자로 받은 긴 숫자예요', type: 'tel'}, {k: 'memo', label: '무슨 물건인가요?', ph: '예: 손주 선물', opt: true}],
+    run: v => ({
+      heading: `${v.memo || '택배'} 어디쯤 왔을까요`, lead: '아래 버튼을 누르면 지금 어디 있는지 나와요.',
+      text: `${v.carrier}\n운송장 번호 ${v.no}`,
+      links: [{label: '택배 위치 보기', href: naver(`${v.carrier} 택배조회 ${v.no}`), primary: true}],
+      task: {title: `${v.memo || '택배'} 받았는지 확인하기`}
+    })
+  },
+  depart: {
+    title: '몇 시에 나서면 될까', emoji: '🚌',
+    fields: [{k: 'dest', label: '어디로 가세요?', ph: '예: 서울역, ○○병원'}, {k: 'when', label: '몇 시까지 도착하셔야 해요?', type: 'datetime-local'}, {k: 'mins', label: '가는 데 몇 분쯤 걸리나요?', type: 'number', ph: '예: 40'}, {k: 'buffer', label: '여유를 몇 분 둘까요?', type: 'number', ph: '비워 두시면 20분으로 잡을게요', opt: true}],
+    run: v => {
+      const buf = Number(v.buffer || 20), leave = new Date(new Date(v.when).getTime() - (Number(v.mins) + buf) * 60e3);
+      return {
+        heading: `${fmt(leave)}에 나서세요`, lead: '서두르지 않으시게 넉넉히 잡았어요.',
+        text: `${v.dest}에 ${fmt(v.when)}까지 가시려면\n가는 시간 ${v.mins}분에 여유 ${buf}분을 더해서\n👉 ${fmt(leave)}에 집을 나서시면 돼요.`,
+        links: [{label: '가는 길 보기 (네이버 지도)', href: 'https://map.naver.com/p/search/' + q(v.dest), primary: true}, {label: '카카오맵으로 보기', href: 'https://map.kakao.com/?q=' + q(v.dest)}],
+        task: {title: `이제 나서실 시간이에요 → ${v.dest}`, when: toLocalInput(leave), place: v.dest}
+      };
+    }
+  },
+  book: {
+    title: '기차 · 버스 · 숙소 예매', emoji: '🎫',
+    fields: [{k: 'type', label: '무엇을 예매하실 건가요?', type: 'select', opts: ['기차 (KTX)', '고속버스', '비행기', '숙소']}, {k: 'to', label: '어디로 가세요?', ph: '예: 부산'}, {k: 'from', label: '어디에서 출발하세요?', ph: '예: 서울', opt: true}, {k: 'when', label: '언제 가세요?', type: 'datetime-local', opt: true}],
+    run: v => {
+      const sites = {
+        '기차 (KTX)': [{label: '코레일에서 예매하기', href: 'https://www.korail.com', primary: true}, {label: 'SRT에서 예매하기', href: 'https://etk.srail.kr'}, {label: '📞 철도 고객센터 1544-7788', href: 'tel:15447788'}],
+        '고속버스': [{label: '고속버스 예매하기', href: 'https://www.kobus.co.kr', primary: true}, {label: '시외버스 예매하기', href: 'https://txbus.t-money.co.kr'}],
+        '비행기': [{label: '비행기표 알아보기', href: 'https://flight.naver.com', primary: true}],
+        '숙소': [{label: '숙소 알아보기', href: naver(`${v.to} 숙소`), primary: true}, {label: '지도에서 보기', href: 'https://map.naver.com/p/search/' + q(v.to + ' 숙소')}]
+      };
+      return {
+        heading: v.type === '숙소' ? `${v.to} 숙소 예약` : `${v.to} 가는 ${v.type} 예매`, lead: '예매하는 곳에서 아래 내용대로 고르시면 돼요.',
+        text: `${v.type}\n${v.from ? `${v.from}에서 ` : ''}${v.to}${v.type === '숙소' ? '' : '까지'}${v.when ? `\n${fmt(v.when)}` : ''}`,
+        links: sites[v.type],
+        task: {title: `${v.to} ${v.type} 예매하기`, when: v.when, place: v.to}
+      };
+    }
+  },
+  reply: {
+    title: '메일 답장 써 드리기', emoji: '✉️',
+    fields: [{k: 'who', label: '누구에게 보내는 답장인가요?', ph: '예: 김민수 선생님'}, {k: 'type', label: '어떤 답장을 쓰실 건가요?', type: 'select', opts: ['좋다고 하기', '정중하게 거절하기', '날짜를 바꾸자고 하기', '고맙다고 하기']}, {k: 'content', label: '꼭 넣을 말씀이 있으세요?', type: 'textarea', ph: '예: 다음 주 화요일 오후 3시가 좋습니다', opt: true}, {k: 'email', label: '받는 분 메일 주소를 아시면 적어 주세요', type: 'email', ph: 'name@example.com', opt: true}, NAME],
+    run: v => {
+      const mid = {'좋다고 하기': '말씀해 주신 내용 잘 보았습니다. 기쁜 마음으로 그렇게 하겠습니다.', '정중하게 거절하기': '좋은 말씀 주셔서 고맙습니다. 다만 아쉽게도 이번에는 어려울 것 같습니다. 너그러이 이해해 주시기 바랍니다.', '날짜를 바꾸자고 하기': '말씀하신 날짜는 제가 맞추기 어려워, 다른 날로 바꿀 수 있을지 여쭙니다.', '고맙다고 하기': '도와주신 덕분에 일이 잘 끝났습니다. 진심으로 고맙습니다.'}[v.type];
+      const text = `${v.who}께,\n안녕하세요.${v.name ? ` ${v.name}입니다.` : ''}\n\n${mid}${v.content ? `\n\n${v.content}` : ''}\n\n고맙습니다.${v.name ? `\n${v.name} 드림` : ''}`;
+      return {
+        heading: `${v.who}께 보내는 답장`, lead: '이렇게 써 봤어요. 마음에 드시면 보내세요.', text,
+        links: [{label: '✉️ 메일로 보내기', href: `mailto:${q(v.email || '')}?subject=${q('답장드립니다')}&body=${q(text)}`, primary: true}],
+        task: {title: `${v.who}께 답장 보내기`}
+      };
+    }
+  },
+  docs: {
+    title: '서류 떼기 · 받을 돈 찾기', emoji: '🏛️', fields: [],
+    run: () => ({
+      heading: '서류 떼기와 받을 돈 찾기', lead: '나라에서 운영하는 곳으로 바로 이어 드려요. 본인 확인은 직접 하셔야 해요.',
+      text: '· 정부24: 주민등록등본 같은 서류를 떼고, 받을 수 있는 나라 혜택도 볼 수 있어요.\n· 홈택스: 돌려받을 세금이 있는지 볼 수 있어요.\n· 계좌정보통합관리: 잊고 있던 통장의 돈을 찾고, 매달 빠져나가는 돈을 정리할 수 있어요.\n\n어려우시면 110번(정부민원안내)에 전화해서 물어보셔도 돼요.',
+      links: [{label: '정부24 열기', href: 'https://www.gov.kr', primary: true}, {label: '홈택스 열기', href: 'https://www.hometax.go.kr'}, {label: '계좌정보통합관리 열기', href: 'https://www.payinfo.or.kr'}, {label: '📞 110번에 전화하기', href: 'tel:110'}]
+    })
+  },
+  meet: {
+    title: '약속 잡기', emoji: '🤝',
+    fields: [{k: 'name', label: '성함이 어떻게 되세요?', ph: '받는 분께 보여요', remember: true}, {k: 'title', label: '무슨 약속인가요?', ph: '예: 점심 식사, 동창 모임'}, {k: 's1', label: '언제가 괜찮으세요?', type: 'datetime-local'}, {k: 's2', label: '괜찮은 때가 또 있으세요?', type: 'datetime-local', opt: true}, {k: 's3', label: '하나 더 있으면 적어 주세요', type: 'datetime-local', opt: true}, {k: 'places', label: '어디에서 만나실 건가요?', ph: '여러 곳이면 쉼표로 나눠 주세요', opt: true}],
+    run: v => {
+      const inv = {id: uid(), from: v.name, title: v.title, slots: [v.s1, v.s2, v.s3].filter(Boolean), places: (v.places || '').split(',').map(s => s.trim()).filter(Boolean).slice(0, 5)};
+      return {
+        heading: '약속 편지를 만들었어요', lead: '아래 버튼으로 카톡이나 문자로 보내 주세요. 받는 분이 날짜를 고르면 답장이 와요. 그 답장을 누르시면 약속이 정해져요.',
+        text: `${v.title}\n\n괜찮은 때\n${inv.slots.map(s => '· ' + fmt(s)).join('\n')}${inv.places.length ? `\n\n만날 곳\n${inv.places.map(p => '· ' + p).join('\n')}` : ''}`,
+        shareUrl: location.origin + location.pathname + '#i=' + enc(inv), shareText: `${v.name}님이 "${v.title}" 약속을 잡자고 하세요. 아래를 눌러 편한 날을 골라 주세요.`, links: []
+      };
+    }
+  },
+  remind: {
+    title: '잊지 않게 알려 드리기', emoji: '🔔',
+    fields: [{k: 'title', label: '무엇을 챙겨 드릴까요?', ph: '예: 혈압약 먹기, 병원 가기'}, {k: 'when', label: '언제 알려 드릴까요?', type: 'datetime-local', opt: true, hint: '비워 두시면 챙길 일에만 적어 둘게요.'}],
+    run: v => { addTask({title: v.title, when: v.when}); return {saved: true}; }
+  }
+};
+const CATS = [
+  {name: '전화 걸 일', acts: ['reserve', 'cs', 'hello']},
+  {name: '물건 사기와 택배', acts: ['price', 'track']},
+  {name: '나들이와 이동', acts: ['book', 'depart']},
+  {name: '약속과 챙길 일', acts: ['meet', 'remind']},
+  {name: '서류와 메일', acts: ['docs', 'reply']}
+];
+
+/* ---------- 화면 ---------- */
+let view = {name: 'home'};
+function go(name, extra) { if (canSpeak) speechSynthesis.cancel(); view = {name, ...extra}; render(); window.scrollTo(0, 0); }
+function render() {
+  const tab = ['home', 'tasks', 'watch'].includes(view.name) ? view.name : '';
+  document.querySelectorAll('nav.tabs button').forEach(b => b.removeAttribute('aria-current'));
+  if (tab) document.querySelector(`nav.tabs [data-go=${tab}]`).setAttribute('aria-current', 'page');
+  $('#homeBtn').hidden = !!tab;
+  $('#app').innerHTML = VIEWS[view.name]();
+}
+const isToday = t => t.when && new Date(t.when).toDateString() === new Date().toDateString();
+const isLate = t => t.when && !t.done && new Date(t.when) < new Date();
+function taskHtml(t) {
+  return `<div class="card task ${t.done ? 'done' : ''}">
+    <input type="checkbox" id="c${t.id}" data-toggle="${t.id}" ${t.done ? 'checked' : ''}>
+    <label class="t" for="c${t.id}">${esc(t.title)}
+      ${t.when ? `<div class="due ${isLate(t) ? 'late' : ''}">${esc(fmt(t.when))}${isLate(t) ? ' · 시간이 지났어요' : ''}</div>` : ''}</label>
+    <button class="ghost" data-del="${t.id}" aria-label="${esc(t.title)} 지우기">✕</button></div>`;
+}
+const VIEWS = {
+  home() {
+    const open = tasks.filter(t => !t.done);
+    const today = open.filter(t => isToday(t) || isLate(t)).sort((a, b) => new Date(a.when) - new Date(b.when));
+    const h = new Date().getHours(), hello = h < 11 ? '안녕히 주무셨어요' : h < 18 ? '안녕하세요' : '저녁은 드셨어요';
+    return `<h2>${profile.name ? `${esc(profile.name)}님, ` : ''}${hello}?<br>오늘은 무엇을 도와드릴까요?</h2>
+    ${open.length ? `<div class="card"><h3>오늘 챙기실 일</h3>${today.length
+        ? today.slice(0, 4).map(t => `<p>· ${esc(t.title)}<br><span class="due ${isLate(t) ? 'late' : ''}">${esc(fmt(t.when))}</span></p>`).join('')
+        : '<p class="sub">오늘 시간 맞춰 하실 일은 없어요.</p>'}
+      <div class="row col"><button data-go="tasks">챙길 일 ${open.length}가지 모두 보기</button></div></div>` : ''}
+    ${CATS.map(c => `<div class="card"><h3>${c.name}</h3>
+      ${c.acts.map(a => `<button class="big" data-act="${a}"><span class="e">${ACTIONS[a].emoji}</span>${ACTIONS[a].title}</button>`).join('')}</div>`).join('')}
+    <p class="note">다정이는 전화나 주문을 대신 해 드리지는 못해요. 하실 말씀을 미리 적어 드리고, 버튼 한 번으로 이어 드려요.</p>`;
+  },
+  form() {
+    const a = ACTIONS[view.act], n = a.fields.length, f = a.fields[view.step], last = view.step === n - 1;
+    const val = esc(view.vals[f.k] ?? (f.remember ? profile.name : ''));
+    const common = `id="f_${f.k}" name="${f.k}"`;
+    const input = f.type === 'select'
+      ? f.opts.map((o, i) => `<label class="radio"><input type="radio" name="${f.k}" value="${esc(o)}" ${(view.vals[f.k] ? view.vals[f.k] === o : !i) ? 'checked' : ''}>${esc(o)}</label>`).join('')
+      : f.type === 'textarea' ? `<textarea ${common} placeholder="${esc(f.ph || '')}">${val}</textarea>`
+      : `<input ${common} type="${f.type || 'text'}" ${f.type === 'number' ? 'inputmode="numeric" min="0"' : ''} placeholder="${esc(f.ph || '')}" value="${val}" autocomplete="off">`;
+    const mic = SR && (!f.type || f.type === 'textarea') ? `<div class="row"><button type="button" data-mic="f_${f.k}">🎤 말로 하기</button></div>` : '';
+    return `<p class="sub">${a.emoji} ${a.title} · ${n}가지 중 ${view.step + 1}번째</p>
+      <form id="actForm" novalidate>
+      <h2>${f.type === 'select' ? f.label : `<label for="f_${f.k}" style="margin:0">${f.label}</label>`}</h2>
+      ${f.opt ? `<p class="sub">${f.hint || '안 적으셔도 괜찮아요. 그냥 넘어가셔도 돼요.'}</p>` : ''}
+      ${input}${mic}
+      <div class="row col"><button class="primary">${last ? '다 됐어요' : '다음으로'}</button>
+        ${view.step ? '<button type="button" data-prev>앞으로 돌아가기</button>' : ''}
+        <button type="button" class="ghost" data-go="home">그만두기</button></div></form>`;
+  },
+  result() {
+    const r = view.res;
+    return `<h2>${esc(r.heading)}</h2>
+      ${r.lead ? `<p>${esc(r.lead)}</p>` : ''}
+      <div class="script" id="resText">${esc(r.text)}</div>
+      <div class="row col">
+        ${r.shareUrl ? '<button class="primary" data-share>💌 카톡 · 문자로 보내기</button>' : ''}
+        ${r.links.map(l => `<a class="btn ${l.primary ? 'primary' : ''}" href="${esc(l.href)}" ${/^(tel|mailto):/.test(l.href) ? '' : 'target="_blank" rel="noopener"'}>${esc(l.label)}</a>`).join('')}
+        ${canSpeak ? '<button data-speak>🔊 소리 내어 읽어 주기</button>' : ''}
+        ${r.shareUrl ? '<button data-copyurl>주소 복사하기</button>' : '<button data-copytext>글 복사하기</button>'}
+        ${r.task ? (view.saved ? '<p>✅ 챙길 일에 적어 뒀어요.</p>' : '<button data-savetask>✅ 챙길 일에 적어 두기</button>') : ''}
+        ${r.task && r.task.when ? '<button data-resics>📅 달력에 넣기</button>' : ''}
+        <button class="ghost" data-go="home">← 처음으로</button>
+      </div>`;
+  },
+  tasks() {
+    const open = tasks.filter(t => !t.done).sort((a, b) => (a.when ? new Date(a.when) : Infinity) - (b.when ? new Date(b.when) : Infinity));
+    const done = tasks.filter(t => t.done);
+    const perm = 'Notification' in window ? Notification.permission : 'unsupported';
+    return `<h2>챙길 일</h2>
+      ${perm === 'default' ? '<div class="card"><p>시간이 되면 소리로 알려 드릴까요?</p><div class="row col"><button class="primary" data-notify>네, 알려 주세요</button></div></div>' : ''}
+      ${open.length ? '<p class="sub">다 하신 일은 네모 칸을 눌러 주세요.</p>' + open.map(taskHtml).join('') : '<p>남은 일이 없어요. 편히 쉬세요.</p>'}
+      <div class="row col"><button class="primary" data-act="remind">＋ 챙길 일 적기</button></div>
+      ${done.length ? `<h2>다 하신 일</h2>${done.map(taskHtml).join('')}<div class="row col"><button data-cleardone>다 하신 일 지우기</button></div>` : ''}
+      <p class="note">알림은 다정이를 켜 두셨을 때 울려요. 병원처럼 꼭 지켜야 하는 날은 가족에게도 한 번 알려 두세요.</p>`;
+  },
+  watch() {
+    return `<h2>지켜볼 곳</h2>
+      <p>접수 날짜나 공지처럼 자주 들여다봐야 하는 인터넷 주소를 모아 두세요. 버튼 한 번으로 열어 드려요.</p>
+      <form id="watchForm"><label for="w_note">무엇을 보시려는 건가요?</label><input id="w_note" required placeholder="예: 복지관 강좌 접수">
+        <label for="w_url">인터넷 주소</label><input id="w_url" type="url" required placeholder="https://" autocomplete="off">
+        <div class="row col"><button class="primary">모아 두기</button></div></form>
+      ${watches.map(w => `<div class="card"><h3>${esc(w.note || w.url)}</h3><div class="due">${w.seen ? `마지막으로 본 때: ${esc(fmt(w.seen))}` : '아직 열어 보지 않으셨어요'}</div>
+        <div class="row"><a class="btn primary" href="${esc(w.url)}" target="_blank" rel="noopener" data-seen="${w.id}">열어 보기</a><button data-delwatch="${w.id}">지우기</button></div></div>`).join('')}
+      <p class="note">지금은 직접 열어서 보시는 방식이에요. 내용이 바뀌면 저절로 알려 드리는 것은 아직 준비하고 있어요.</p>`;
+  },
+  invite() {
+    const i = view.inv;
+    return `<h2>🤝 ${esc(i.from)}님이 약속을 잡자고 하세요</h2>
+      <p><strong>${esc(i.title)}</strong></p>
+      <form id="inviteForm"><label>편한 때를 골라 주세요</label>
+        ${i.slots.map((s, n) => `<label class="radio"><input type="radio" name="slot" value="${n}" ${n ? '' : 'checked'}>${esc(fmt(s))}</label>`).join('')}
+        ${i.places.length ? `<label>만날 곳</label>${i.places.map((p, n) => `<label class="radio"><input type="radio" name="place" value="${n}" ${n ? '' : 'checked'}>${esc(p)}</label>`).join('')}` : ''}
+        <label for="i_name">성함을 적어 주세요</label><input id="i_name" name="name" required value="${esc(profile.name)}">
+        <div class="row col"><button class="primary">이때로 할게요</button></div></form>
+      <p class="note">맞는 때가 없으면 ${esc(i.from)}님께 전화로 말씀해 주세요.</p>`;
+  },
+  replied() {
+    const r = view.rep;
+    return `<h2>답장을 만들었어요</h2>
+      <div class="script">${esc(r.title)}\n${esc(fmt(r.slot))}${r.place ? `\n${esc(r.place)}` : ''}</div>
+      <p>아래 버튼으로 ${esc(r.to)}님께 답장을 보내 주세요. 챙길 일에도 적어 뒀어요.</p>
+      <div class="row col"><button class="primary" data-share>💌 카톡 · 문자로 답장 보내기</button><button data-copyurl>주소 복사하기</button><button data-repics>📅 달력에 넣기</button></div>`;
+  },
+  confirmed() {
+    const r = view.rep;
+    return `<h2>🎉 약속이 정해졌어요</h2>
+      <div class="script">${esc(r.title)}\n${esc(r.from)}님과\n${esc(fmt(r.slot))}${r.place ? `\n${esc(r.place)}` : ''}</div>
+      <p>챙길 일에 적어 뒀어요. 그날 잊지 않게 알려 드릴게요.</p>
+      <div class="row col"><button class="primary" data-repics>📅 달력에 넣기</button><button data-go="tasks">챙길 일 보기</button></div>`;
+  }
+};
+
+/* ---------- 이벤트 ---------- */
+function openAct(act) {
+  const a = ACTIONS[act];
+  if (!a.fields.length) return go('result', {res: a.run({}), saved: false});
+  go('form', {act, vals: {}, step: 0});
+}
+function keepField() { // 지금 화면에 적은 내용을 기억해 둡니다
+  const f = ACTIONS[view.act].fields[view.step];
+  const el = f.type === 'select' ? document.querySelector(`#actForm input[name="${f.k}"]:checked`) : $('#f_' + f.k);
+  view.vals[f.k] = el ? el.value.trim() : '';
+  return {f, el};
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-go],[data-act],[data-toggle],[data-del],[data-prev],[data-mic],[data-speak],[data-savetask],[data-resics],[data-copytext],[data-copyurl],[data-share],[data-notify],[data-cleardone],[data-delwatch],[data-seen],[data-repics]');
+  if (!el) return;
+  const d = el.dataset;
+  if (d.go) return go(d.go);
+  if (d.act) return openAct(d.act);
+  if (d.toggle) { const t = tasks.find(t => t.id === d.toggle); if (t) { t.done = !t.done; saveTasks(); render(); if (t.done) toast('잘하셨어요!'); } return; }
+  if (d.del) { tasks = tasks.filter(t => t.id !== d.del); saveTasks(); return render(); }
+  if ('prev' in d) { keepField(); view.step--; return render(); }
+  if (d.mic) return listen($('#' + d.mic));
+  if ('speak' in d) return speak(view.res.text);
+  if ('savetask' in d) { addTask(view.res.task); view.saved = true; render(); return toast('챙길 일에 적어 뒀어요'); }
+  if ('resics' in d) return ics(view.res.task.title, view.res.task.when, view.res.task.place);
+  if ('repics' in d) return ics(view.rep.title, view.rep.slot, view.rep.place);
+  if ('copytext' in d) return copy(view.res.text);
+  if ('copyurl' in d) return copy(view.res ? view.res.shareUrl : view.rep.url);
+  if ('share' in d) { const s = view.res || view.rep; return share(s.shareText, s.shareUrl || s.url); }
+  if ('notify' in d) return Notification.requestPermission().then(p => { render(); toast(p === 'granted' ? '이제 시간 맞춰 알려 드릴게요' : '알림이 꺼져 있어요. 가족에게 설정을 부탁해 보세요'); });
+  if ('cleardone' in d) { tasks = tasks.filter(t => !t.done); saveTasks(); return render(); }
+  if (d.delwatch) { watches = watches.filter(w => w.id !== d.delwatch); store.set('watches', watches); return render(); }
+  if (d.seen) { const w = watches.find(w => w.id === d.seen); if (w) { w.seen = Date.now(); store.set('watches', watches); setTimeout(() => view.name === 'watch' && render(), 300); } }
+});
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  const form = e.target;
+  if (form.id === 'actForm') {
+    const {f, el} = keepField(), v = view.vals;
+    if (!f.opt && !v[f.k]) { toast('이것만 알려 주시면 다음으로 넘어갈게요'); return el && el.focus(); }
+    if (el && v[f.k] && !el.checkValidity()) { toast('적으신 내용을 한 번만 다시 봐 주세요'); return el.focus(); }
+    if (f.remember && v[f.k]) { profile.name = v[f.k]; store.set('profile', profile); }
+    if (view.step < ACTIONS[view.act].fields.length - 1) { view.step++; render(); window.scrollTo(0, 0); const n = document.querySelector('#actForm input:not([type=radio]),#actForm textarea'); if (n) n.focus(); return; }
+    const res = ACTIONS[view.act].run(v);
+    if (res.saved) { toast(v.when ? '맡아 뒀어요. 그때 알려 드릴게요' : '챙길 일에 적어 뒀어요'); return go('tasks'); }
+    return go('result', {res, saved: false});
+  }
+  if (!form.checkValidity()) { form.reportValidity(); return; }
+  if (form.id === 'watchForm') {
+    const url = $('#w_url').value.trim();
+    if (!/^https?:\/\//i.test(url)) return toast('주소는 http 로 시작해야 해요');
+    watches.unshift({id: uid(), url, note: $('#w_note').value.trim()}); store.set('watches', watches); return render();
+  }
+  if (form.id === 'inviteForm') {
+    const i = view.inv, v = Object.fromEntries(new FormData(form)), name = v.name.trim();
+    profile.name = name; store.set('profile', profile);
+    const rep = {id: i.id, to: i.from, from: name, title: i.title, slot: i.slots[Number(v.slot) || 0], place: i.places[Number(v.place) || 0] || ''};
+    rep.url = location.origin + location.pathname + '#r=' + enc({id: rep.id, from: rep.from, title: rep.title, slot: rep.slot, place: rep.place});
+    rep.shareText = `${name}님이 "${i.title}" 약속 날짜를 고르셨어요. 아래를 누르시면 약속이 정해져요.`;
+    addTask({title: `${i.title} (${i.from}님과)`, when: rep.slot, place: rep.place});
+    return go('replied', {rep});
+  }
+});
+
+/* ---------- 약속 편지 · 답장 주소 ---------- */
+const str = (s, n) => typeof s === 'string' ? s.slice(0, n) : '';
+const okDate = s => typeof s === 'string' && !isNaN(new Date(s));
+function handleHash() {
+  const m = location.hash.match(/^#([ir])=(.+)$/);
+  if (!m) return false;
+  const d = dec(m[2]), bad = () => { toast('주소가 잘못된 것 같아요. 보내신 분께 다시 받아 주세요'); return false; };
+  history.replaceState(null, '', location.pathname);
+  if (!d || typeof d !== 'object') return bad();
+  if (m[1] === 'i') {
+    const inv = {id: str(d.id, 40), from: str(d.from, 40) || '아는 분', title: str(d.title, 80) || '약속', slots: (Array.isArray(d.slots) ? d.slots : []).filter(okDate).slice(0, 3), places: (Array.isArray(d.places) ? d.places : []).map(p => str(p, 60)).filter(Boolean).slice(0, 5)};
+    if (!inv.slots.length) return bad();
+    go('invite', {inv}); return true;
+  }
+  if (!okDate(d.slot)) return bad();
+  const rep = {id: str(d.id, 40), from: str(d.from, 40) || '아는 분', title: str(d.title, 80) || '약속', slot: d.slot, place: str(d.place, 60)};
+  const doneIds = store.get('confirmed', []);
+  if (!doneIds.includes(rep.id)) { addTask({title: `${rep.title} (${rep.from}님과)`, when: rep.slot, place: rep.place}); doneIds.push(rep.id); store.set('confirmed', doneIds.slice(-50)); }
+  go('confirmed', {rep}); return true;
+}
+window.addEventListener('hashchange', handleHash);
+
+/* ---------- 시간 된 일 알려 드리기 ---------- */
+function checkDue() {
+  const now = Date.now(); let changed = false;
+  tasks.forEach(t => {
+    if (t.done || t.notified || !t.when) return;
+    const due = new Date(t.when).getTime();
+    if (isNaN(due) || due > now) return;
+    t.notified = true; changed = true;
+    if (now - due > 12 * 3600e3) return; // 한참 지난 일은 조용히 넘어가요
+    toast('⏰ ' + t.title);
+    if ('Notification' in window && Notification.permission === 'granted') { try { new Notification('다정이가 알려 드려요', {body: t.title, icon: 'icon-192.png'}); } catch {} }
+  });
+  if (changed) { saveTasks(); if (['home', 'tasks'].includes(view.name)) render(); }
+}
+setInterval(checkDue, 20000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkDue(); });
+
+if (!handleHash()) render();
+checkDue();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

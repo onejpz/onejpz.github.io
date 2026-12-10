@@ -1,0 +1,15 @@
+{
+  "name": "다정이 - 곁에서 챙겨 드리는 도우미",
+  "short_name": "다정이",
+  "description": "전화 예약, 장보기, 기차표, 서류, 약속, 알림까지 자녀처럼 살갑게 챙겨 드리는 도우미",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbf6ee",
+  "theme_color": "#b4451f",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
