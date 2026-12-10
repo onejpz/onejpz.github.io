@@ -56,17 +56,31 @@ nav.tabs button[aria-current=page]{color:var(--accent);font-weight:800;box-shado
 #toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:14px 20px;border-radius:16px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;width:max-content;max-width:92vw;text-align:center}
 #toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
+.chat{display:flex;flex-direction:column;gap:12px}
+.msg{max-width:90%;padding:12px 16px;border-radius:20px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:var(--accent);color:var(--accent-ink);border-bottom-right-radius:6px}
+.msg.bot{align-self:flex-start;background:var(--card);border:2px solid var(--line);border-bottom-left-radius:6px}
+.chat .card{margin:0}
+.chat .say{align-self:stretch;justify-content:flex-start;text-align:left;background:var(--soft);border-color:transparent}
+#chatBar{position:fixed;left:0;right:0;bottom:calc(78px + env(safe-area-inset-bottom));background:var(--bg);border-top:2px solid var(--line);padding:10px 12px}
+#chatBar form{display:flex;gap:8px;max-width:600px;margin:0 auto}
+#chatBar input{flex:1;min-width:0}
+#chatBar button{padding:12px 16px;flex:none}
+body.chatting{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
+body.chatting #toast{bottom:calc(190px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
-<header class="top"><h1>🧡 다정이</h1><button class="ghost" data-go="home" id="homeBtn" hidden>← 처음으로</button></header>
+<header class="top"><h1>🧡 다정이</h1><button class="ghost" data-go="chat" id="homeBtn" hidden>← 처음으로</button></header>
 <main id="app"></main>
 <nav class="tabs" aria-label="메뉴">
-  <button data-go="home"><span>🏠</span>처음</button>
+  <button data-go="chat"><span>💬</span>이야기</button>
+  <button data-go="home"><span>📋</span>골라서 하기</button>
   <button data-go="tasks"><span>✅</span>챙길 일</button>
   <button data-go="watch"><span>👀</span>지켜보기</button>
 </nav>
 <div id="toast" role="status" aria-live="polite"></div>
+<script src="config.js"></script>
 <script>
 'use strict';
 /* ---------- 유틸 ---------- */
@@ -264,15 +278,118 @@ const CATS = [
   {name: '서류와 메일', acts: ['docs', 'reply']}
 ];
 
+/* ---------- 다정이와 이야기하기 ---------- */
+const API = (window.DAJEONG_API || '').trim();   // config.js 에 서버 주소를 적으면 AI 두뇌가 연결돼요
+let chatLog = [];        // 화면에 보이는 말풍선과 카드
+let convo = [];          // AI에게 보내는 대화 기록
+let container = null, busy = false;
+let voiceOn = store.get('voice', false);
+function botSay(text) { chatLog.push({who: 'bot', text}); if (voiceOn && canSpeak) speak(text); }
+function cardHtml(c, i) {
+  return `<div class="card"><h3>${esc(c.title)}</h3>${c.body ? `<div class="script">${esc(c.body)}</div>` : ''}
+    <div class="row col">
+      ${(c.links || []).map((l, n) => `<a class="btn ${n ? '' : 'primary'}" href="${esc(l.href)}" ${/^(tel|mailto):/.test(l.href) ? '' : 'target="_blank" rel="noopener"'}>${esc(l.label)}</a>`).join('')}
+      ${c.shareUrl ? `<button class="primary" data-cardshare="${i}">💌 카톡 · 문자로 보내기</button>` : ''}
+      ${(c.acts || []).map(a => `<button class="primary" data-act="${a}">${ACTIONS[a].emoji} ${ACTIONS[a].title}</button>`).join('')}
+      ${c.body && canSpeak ? `<button data-cardspeak="${i}">🔊 소리 내어 읽어 주기</button>` : ''}
+      ${c.body ? `<button data-cardcopy="${i}">글 복사하기</button>` : ''}
+    </div></div>`;
+}
+// AI가 화면에 카드를 띄우거나 챙길 일을 적을 때 쓰는 도구들. 전화·결제 같은 일은 카드의 버튼을 사용자가 직접 눌러야만 일어납니다.
+const TOOLS = {
+  show_card(i) {
+    if (typeof i.title !== 'string' || !i.title.trim()) throw new Error('title이 필요합니다');
+    const links = (Array.isArray(i.buttons) ? i.buttons : []).slice(0, 5).map(b => {
+      const label = str(b && b.label, 40), v = str(b && b.value, 2000);
+      if (!label || !v) return null;
+      if (b.kind === 'tel') { const n = v.replace(/[^\d+]/g, ''); return n ? {label, href: 'tel:' + n} : null; }
+      if (b.kind === 'web') return /^https:\/\//i.test(v) ? {label, href: v} : null;
+      if (b.kind === 'mail') return {label, href: `mailto:${q(v)}?subject=${q(str(b.subject, 200))}&body=${q(str(b.body, 5000))}`};
+      return null;
+    }).filter(Boolean);
+    chatLog.push({card: {title: str(i.title, 80), body: str(i.body, 3000), links}});
+    return `카드를 화면에 보여 드렸습니다(버튼 ${links.length}개). 사용자가 버튼을 직접 눌러야 실행됩니다.`;
+  },
+  add_task(i) {
+    if (typeof i.title !== 'string' || !i.title.trim()) throw new Error('title이 필요합니다');
+    if (i.when && !okDate(i.when)) throw new Error('when은 YYYY-MM-DDTHH:mm 형식이어야 합니다');
+    addTask({title: str(i.title, 100), when: i.when ? toLocalInput(new Date(i.when)) : '', place: str(i.place, 60)});
+    return '챙길 일에 적었습니다.' + (i.when ? ' 앱이 켜져 있으면 그 시간에 알려 드립니다.' : '');
+  },
+  list_tasks() {
+    const open = tasks.filter(t => !t.done).map(t => ({title: t.title, when: t.when || null}));
+    return open.length ? JSON.stringify(open) : '남은 일이 없습니다.';
+  },
+  make_invite(i) {
+    const name = str(i.my_name, 40).trim() || profile.name;
+    if (!name) throw new Error('사용자의 이름을 먼저 여쭤보세요');
+    const slots = (Array.isArray(i.slots) ? i.slots : []).filter(okDate).slice(0, 3).map(s => toLocalInput(new Date(s)));
+    if (!slots.length || !str(i.title, 80)) throw new Error('title과 slots(1~3개)가 필요합니다');
+    profile.name = name; store.set('profile', profile);
+    const inv = {id: uid(), from: name, title: str(i.title, 80), slots, places: (Array.isArray(i.places) ? i.places : []).map(p => str(p, 60)).filter(Boolean).slice(0, 5)};
+    chatLog.push({card: {title: `"${inv.title}" 약속 편지`, body: `괜찮은 때\n${slots.map(s => '· ' + fmt(s)).join('\n')}${inv.places.length ? `\n\n만날 곳\n${inv.places.map(p => '· ' + p).join('\n')}` : ''}`,
+      shareUrl: location.origin + location.pathname + '#i=' + enc(inv), shareText: `${name}님이 "${inv.title}" 약속을 잡자고 하세요. 아래를 눌러 편한 날을 골라 주세요.`}});
+    return '약속 편지 카드를 보여 드렸습니다. 사용자가 보내기 버튼을 눌러 상대에게 전달해야 합니다.';
+  }
+};
+function runTool(b) {
+  try { if (!TOOLS[b.name]) throw new Error('없는 도구입니다'); return {type: 'tool_result', tool_use_id: b.id, content: TOOLS[b.name](b.input || {})}; }
+  catch (e) { return {type: 'tool_result', tool_use_id: b.id, content: String(e.message || e), is_error: true}; }
+}
+async function agentTurn() {
+  busy = true; render();
+  try {
+    for (let n = 0; n < 8; n++) {
+      const r = await fetch(API, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({messages: convo, now: toLocalInput(new Date()) + ' ' + new Date().toLocaleDateString('ko-KR', {weekday: 'long'}), name: profile.name, code: store.get('code', ''), container})});
+      if (r.status === 401) { chatLog.push({codeForm: true}); return; }
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const m = await r.json();
+      if (m.container) container = m.container;
+      const text = (m.content || []).filter(b => b.type === 'text').map(b => b.text).join('').trim();
+      if (m.stop_reason === 'refusal' || !(m.content || []).length) { convo = []; container = null; botSay(text || '죄송해요, 이 일은 제가 도와드리기 어려워요. 다른 일을 말씀해 주시겠어요?'); return; }
+      convo.push({role: 'assistant', content: m.content});
+      if (text) botSay(text);
+      if (m.stop_reason === 'pause_turn') continue;
+      if (m.stop_reason !== 'tool_use') return;
+      convo.push({role: 'user', content: m.content.filter(b => b.type === 'tool_use').map(runTool)});
+      render();
+    }
+  } catch (e) {
+    botSay('지금은 연결이 잘 안 돼요. 조금 뒤에 다시 말씀해 주시겠어요?\n급하시면 아래 "골라서 하기"에서 직접 고르실 수 있어요.');
+  } finally { busy = false; if (view.name === 'chat') { render(); const i = $('#chatInput'); if (i && !chatLog.at(-1)?.codeForm) i.focus(); } }
+}
+// 서버가 아직 연결되지 않았을 때: 낱말을 보고 맞는 일을 권해 드립니다
+const ROUTES = [
+  [/약속|만나|모임/, ['meet']], [/환불|고객센터|문의|취소|반품|교환/, ['cs']], [/병원|예약|식당|미용/, ['reserve']], [/안부|전화/, ['hello', 'reserve']],
+  [/택배|배송|송장/, ['track']], [/싸게|최저가|가격|값|주문|구매|사고|살까|사 ?줘/, ['price']], [/출발|늦지|나서/, ['depart']],
+  [/ktx|기차|비행기|버스|숙소|호텔|예매|여행|표/i, ['book']], [/메일|답장|편지/, ['reply']], [/등본|서류|환급|혜택|나라|세금/, ['docs']], [/약|알려|알림|잊/, ['remind']]
+];
+function localReply(text) {
+  const hit = ROUTES.find(([re]) => re.test(text));
+  if (hit) { botSay('네, 제가 도와드릴게요. 아래 버튼을 누르시면 하나씩 여쭤볼게요.'); chatLog.push({card: {title: '이 일을 도와드릴까요?', acts: hit[1]}}); }
+  else botSay('죄송해요, 아직은 말씀을 다 알아듣지 못해요.\n아래 "골라서 하기"를 누르시면 제가 도와드릴 수 있는 일이 나와요.');
+}
+function send(text) {
+  text = text.trim(); if (!text || busy) return;
+  chatLog = chatLog.filter(m => !m.codeForm);
+  chatLog.push({who: 'me', text});
+  if (!API) { localReply(text); return render(); }
+  if (convo.length > 60) { convo = []; container = null; }
+  convo.push({role: 'user', content: text});
+  agentTurn();
+}
+
 /* ---------- 화면 ---------- */
-let view = {name: 'home'};
-function go(name, extra) { if (canSpeak) speechSynthesis.cancel(); view = {name, ...extra}; render(); window.scrollTo(0, 0); }
+let view = {name: 'chat'};
+function go(name, extra) { if (canSpeak) speechSynthesis.cancel(); view = {name, ...extra}; render(); if (name !== 'chat') window.scrollTo(0, 0); }
 function render() {
-  const tab = ['home', 'tasks', 'watch'].includes(view.name) ? view.name : '';
+  const tab = ['chat', 'home', 'tasks', 'watch'].includes(view.name) ? view.name : '';
   document.querySelectorAll('nav.tabs button').forEach(b => b.removeAttribute('aria-current'));
   if (tab) document.querySelector(`nav.tabs [data-go=${tab}]`).setAttribute('aria-current', 'page');
   $('#homeBtn').hidden = !!tab;
+  document.body.classList.toggle('chatting', view.name === 'chat');
   $('#app').innerHTML = VIEWS[view.name]();
+  if (view.name === 'chat') window.scrollTo(0, document.body.scrollHeight);
 }
 const isToday = t => t.when && new Date(t.when).toDateString() === new Date().toDateString();
 const isLate = t => t.when && !t.done && new Date(t.when) < new Date();
@@ -284,11 +401,25 @@ function taskHtml(t) {
     <button class="ghost" data-del="${t.id}" aria-label="${esc(t.title)} 지우기">✕</button></div>`;
 }
 const VIEWS = {
+  chat() {
+    const h = new Date().getHours(), hello = h < 11 ? '안녕히 주무셨어요' : h < 18 ? '안녕하세요' : '저녁은 드셨어요';
+    const due = tasks.filter(t => !t.done && (isToday(t) || isLate(t))).length;
+    return `<div class="chat">
+      ${canSpeak ? `<button class="ghost" data-voice style="align-self:flex-end;min-height:44px">🔊 답을 소리로 듣기: ${voiceOn ? '켜짐' : '꺼짐'}</button>` : ''}
+      <div class="msg bot">${profile.name ? `${esc(profile.name)}님, ` : ''}${hello}? 다정이예요.\n무엇을 도와드릴까요? 편하게 말씀해 주세요.${due ? `\n\n오늘 챙기실 일이 ${due}가지 있어요.` : ''}</div>
+      ${chatLog.length ? '' : ['병원에 예약 전화를 하고 싶어요', '물건을 싸게 사고 싶어요', '약 먹을 시간을 알려 주세요', '무엇을 도와줄 수 있나요?'].map(t => `<button class="say" data-say="${t}">${t}</button>`).join('')}
+      ${chatLog.map((m, i) => m.card ? cardHtml(m.card, i) : m.codeForm ? '<form id="codeForm" class="card"><label for="code">가족 암호를 적어 주세요</label><input id="code" required autocomplete="off"><div class="row col"><button class="primary">확인</button></div></form>' : `<div class="msg ${m.who}">${esc(m.text)}</div>`).join('')}
+      ${busy ? '<div class="msg bot">알아보고 있어요. 잠시만 기다려 주세요…</div>' : ''}
+    </div>
+    <div id="chatBar"><form id="chatForm">
+      ${SR ? '<button type="button" data-mic="chatInput" aria-label="말로 하기">🎤</button>' : ''}
+      <input id="chatInput" aria-label="다정이에게 할 말" placeholder="여기에 적으세요" autocomplete="off" ${busy ? 'disabled' : ''}>
+      <button class="primary" ${busy ? 'disabled' : ''}>보내기</button></form></div>`;
+  },
   home() {
     const open = tasks.filter(t => !t.done);
     const today = open.filter(t => isToday(t) || isLate(t)).sort((a, b) => new Date(a.when) - new Date(b.when));
-    const h = new Date().getHours(), hello = h < 11 ? '안녕히 주무셨어요' : h < 18 ? '안녕하세요' : '저녁은 드셨어요';
-    return `<h2>${profile.name ? `${esc(profile.name)}님, ` : ''}${hello}?<br>오늘은 무엇을 도와드릴까요?</h2>
+    return `<h2>하실 일을 골라 주세요</h2>
     ${open.length ? `<div class="card"><h3>오늘 챙기실 일</h3>${today.length
         ? today.slice(0, 4).map(t => `<p>· ${esc(t.title)}<br><span class="due ${isLate(t) ? 'late' : ''}">${esc(fmt(t.when))}</span></p>`).join('')
         : '<p class="sub">오늘 시간 맞춰 하실 일은 없어요.</p>'}
@@ -327,7 +458,7 @@ const VIEWS = {
         ${r.shareUrl ? '<button data-copyurl>주소 복사하기</button>' : '<button data-copytext>글 복사하기</button>'}
         ${r.task ? (view.saved ? '<p>✅ 챙길 일에 적어 뒀어요.</p>' : '<button data-savetask>✅ 챙길 일에 적어 두기</button>') : ''}
         ${r.task && r.task.when ? '<button data-resics>📅 달력에 넣기</button>' : ''}
-        <button class="ghost" data-go="home">← 처음으로</button>
+        <button class="ghost" data-go="chat">← 처음으로</button>
       </div>`;
   },
   tasks() {
@@ -391,11 +522,16 @@ function keepField() { // 지금 화면에 적은 내용을 기억해 둡니다
   return {f, el};
 }
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-go],[data-act],[data-toggle],[data-del],[data-prev],[data-mic],[data-speak],[data-savetask],[data-resics],[data-copytext],[data-copyurl],[data-share],[data-notify],[data-cleardone],[data-delwatch],[data-seen],[data-repics]');
+  const el = e.target.closest('[data-go],[data-act],[data-say],[data-voice],[data-cardshare],[data-cardspeak],[data-cardcopy],[data-toggle],[data-del],[data-prev],[data-mic],[data-speak],[data-savetask],[data-resics],[data-copytext],[data-copyurl],[data-share],[data-notify],[data-cleardone],[data-delwatch],[data-seen],[data-repics]');
   if (!el) return;
   const d = el.dataset;
   if (d.go) return go(d.go);
   if (d.act) return openAct(d.act);
+  if (d.say) return send(d.say);
+  if ('voice' in d) { voiceOn = !voiceOn; store.set('voice', voiceOn); if (!voiceOn) speechSynthesis.cancel(); return render(); }
+  if (d.cardshare) { const c = chatLog[d.cardshare].card; return share(c.shareText, c.shareUrl); }
+  if (d.cardspeak) return speak(chatLog[d.cardspeak].card.body);
+  if (d.cardcopy) return copy(chatLog[d.cardcopy].card.body);
   if (d.toggle) { const t = tasks.find(t => t.id === d.toggle); if (t) { t.done = !t.done; saveTasks(); render(); if (t.done) toast('잘하셨어요!'); } return; }
   if (d.del) { tasks = tasks.filter(t => t.id !== d.del); saveTasks(); return render(); }
   if ('prev' in d) { keepField(); view.step--; return render(); }
@@ -415,6 +551,8 @@ document.addEventListener('click', e => {
 document.addEventListener('submit', e => {
   e.preventDefault();
   const form = e.target;
+  if (form.id === 'chatForm') { const i = $('#chatInput'), t = i.value; i.value = ''; return send(t); }
+  if (form.id === 'codeForm') { store.set('code', $('#code').value.trim()); chatLog = chatLog.filter(m => !m.codeForm); return agentTurn(); }
   if (form.id === 'actForm') {
     const {f, el} = keepField(), v = view.vals;
     if (!f.opt && !v[f.k]) { toast('이것만 알려 주시면 다음으로 넘어갈게요'); return el && el.focus(); }
