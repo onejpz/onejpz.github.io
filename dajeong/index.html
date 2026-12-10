@@ -5,84 +5,144 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>다정이 - 곁에서 챙겨 드리는 도우미</title>
 <meta name="description" content="전화 예약, 장보기, 기차표, 서류, 약속, 알림까지 자녀처럼 살갑게 챙겨 드리는 도우미 다정이">
-<meta name="theme-color" content="#b4451f">
+<meta name="theme-color" content="#f6f2ec">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="다정이">
 <style>
-:root{--bg:#fbf6ee;--card:#fff;--ink:#1f1a16;--sub:#57493e;--line:#d6c8b8;--accent:#b4451f;--accent-ink:#fff;--soft:#fbe6d8;--warn:#a3210f}
-@media(prefers-color-scheme:dark){:root{--bg:#171310;--card:#221c18;--ink:#f6efe7;--sub:#cdbfb1;--line:#4a3d33;--accent:#f2a47c;--accent-ink:#2a1408;--soft:#3a2a20;--warn:#ff9c85}}
+:root{--bg:#f6f2ec;--card:#fff;--ink:#1d1814;--sub:#5d5148;--line:#e6ddd2;--accent:#c8501e;--accent-ink:#fff;--soft:#fdeee3;--tint:#f1ebe3;--warn:#b3261e;--shadow:0 1px 2px rgba(64,40,16,.05),0 6px 20px rgba(64,40,16,.07)}
+@media(prefers-color-scheme:dark){:root{--bg:#151210;--card:#221d19;--ink:#f5eee6;--sub:#c4b7aa;--line:#3b322b;--accent:#f39a63;--accent-ink:#2b1405;--soft:#3b2a1e;--tint:#2c2520;--warn:#ffa08f;--shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25)}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{font-size:20px;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;line-height:1.6;padding-bottom:calc(96px + env(safe-area-inset-bottom));word-break:keep-all}
-main{max-width:600px;margin:0 auto;padding:12px 16px}
-header.top{display:flex;align-items:center;gap:8px;max-width:600px;margin:0 auto;padding:16px 16px 0}
-header.top h1{font-size:1.5rem;margin:0;flex:1}
-h2{font-size:1.3rem;margin:22px 0 10px;line-height:1.4}
-p{margin:8px 0}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;line-height:1.6;letter-spacing:-.01em;padding-bottom:calc(116px + env(safe-area-inset-bottom));word-break:keep-all;-webkit-font-smoothing:antialiased}
+main{max-width:600px;margin:0 auto;padding:8px 16px}
+.ic{width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;max-width:600px;margin:0 auto;padding:12px 16px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.mascot{width:48px;height:48px;flex:none;border-radius:50%;background:var(--soft);display:grid;place-items:center}
+.mascot svg{width:38px;height:38px}
+.who{flex:1;min-width:0}
+.who h1{font-size:1.15rem;font-weight:800;margin:0;line-height:1.2}
+.who p{margin:0;font-size:.75rem;color:var(--sub)}
+h2{font-size:1.4rem;font-weight:800;letter-spacing:-.025em;margin:18px 2px 12px;line-height:1.35}
+p{margin:8px 2px}
 .sub{color:var(--sub);font-size:.9rem}
-.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
-.card h3{margin:0 0 4px;font-size:1.1rem}
-button,.btn{font:inherit;font-weight:600;cursor:pointer;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:12px 20px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:60px}
-button.primary,.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-button.big{display:flex;width:100%;justify-content:flex-start;text-align:left;background:var(--soft);border-color:transparent;margin-top:10px;font-size:1.05rem}
-button.big .e{font-size:1.5rem}
-button.ghost{border-color:transparent;background:transparent;color:var(--sub);padding:10px;min-width:52px}
+.sect{font-size:.85rem;font-weight:700;color:var(--sub);margin:24px 8px 8px}
+.card{background:var(--card);border-radius:24px;padding:18px;margin:12px 0;box-shadow:var(--shadow)}
+.card h3{margin:0 0 6px;font-size:1.1rem;font-weight:750}
+button,.btn{font:inherit;font-weight:650;letter-spacing:inherit;cursor:pointer;border:0;background:var(--tint);color:var(--ink);border-radius:18px;padding:12px 20px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:58px;transition:transform .08s,opacity .15s}
+button:active,.btn:active{transform:scale(.98)}
+button:disabled{opacity:.5;cursor:default}
+button.primary,.btn.primary{background:var(--accent);color:var(--accent-ink)}
+button.ghost{background:transparent;color:var(--sub);padding:10px 12px}
+button.icon{min-width:48px;min-height:48px;padding:0}
+button.pill{min-height:40px;padding:6px 14px;border-radius:999px;font-size:.78rem;background:var(--card);box-shadow:var(--shadow);color:var(--sub)}
+button.pill[aria-pressed=true]{background:var(--soft);color:var(--accent)}
 button:focus-visible,.btn:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-input,textarea{font:inherit;width:100%;padding:14px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);min-height:60px}
-textarea{min-height:120px;resize:vertical}
-label{display:block;font-weight:600;margin:16px 0 8px}
-.script{white-space:pre-wrap;background:var(--soft);border-radius:16px;padding:18px;font-size:1.05rem;margin:12px 0}
+.list{padding:6px 10px}
+.rowitem{display:flex;width:100%;justify-content:flex-start;text-align:left;background:transparent;border-radius:16px;padding:10px 6px;gap:14px;min-height:68px;font-size:1.05rem}
+.rowitem{position:relative}
+.rowitem+.rowitem::before{content:"";position:absolute;top:0;left:68px;right:6px;height:1px;background:var(--line)}
+.chip{width:48px;height:48px;border-radius:15px;background:var(--soft);color:var(--accent);display:grid;place-items:center;flex:none}
+.grow{flex:1;min-width:0}
+.chev{color:var(--line);width:1.1em;height:1.1em;stroke-width:2.4}
+input,textarea{font:inherit;letter-spacing:inherit;width:100%;padding:14px 16px;border:2px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);min-height:62px}
+input:focus,textarea:focus{border-color:var(--accent);outline:0}
+textarea{min-height:130px;resize:vertical}
+label{display:block;font-weight:650;margin:16px 2px 8px}
+.prog{height:8px;border-radius:4px;background:var(--line);margin:6px 2px 0;overflow:hidden}
+.prog i{display:block;height:100%;border-radius:4px;background:var(--accent)}
+.script{white-space:pre-wrap;background:var(--soft);border-radius:18px;padding:18px;font-size:1.05rem;margin:10px 0}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .row.col{flex-direction:column}
 .row.col>*{width:100%}
-.task{display:flex;gap:12px;align-items:flex-start}
-.task input[type=checkbox]{width:32px;height:32px;min-height:0;margin-top:2px;flex:none;accent-color:var(--accent)}
-.task .t{flex:1;min-width:0;overflow-wrap:anywhere;margin:0;font-weight:400}
+.task{display:flex;gap:14px;align-items:center;padding:14px 12px 14px 18px}
+.task input[type=checkbox]{appearance:none;-webkit-appearance:none;width:34px;height:34px;min-height:0;padding:0;border:2.5px solid var(--sub);border-radius:50%;flex:none;cursor:pointer;background:var(--card) center/22px no-repeat}
+.task input[type=checkbox]:checked{border-color:var(--accent);background-color:var(--accent);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E")}
+.task .t{flex:1;min-width:0;overflow-wrap:anywhere;margin:0;font-weight:500}
 .task.done .t{color:var(--sub);text-decoration:line-through}
-.due{font-size:.85rem;color:var(--sub)}
+.due{display:flex;align-items:center;gap:5px;font-size:.82rem;font-weight:500;color:var(--sub)}
 .due.late{color:var(--warn);font-weight:700}
-.note{font-size:.85rem;color:var(--sub);border-left:4px solid var(--line);padding-left:12px;margin:18px 0}
-.radio{display:flex;gap:12px;align-items:center;padding:14px;border:2px solid var(--line);border-radius:14px;margin:8px 0;font-weight:400;background:var(--card);min-height:60px}
-.radio:has(input:checked){border-color:var(--accent);background:var(--soft);font-weight:600}
+.note{font-size:.82rem;color:var(--sub);margin:20px 8px;padding-left:12px;border-left:3px solid var(--line)}
+.radio{display:flex;gap:14px;align-items:center;padding:14px 18px;border:2px solid var(--line);border-radius:18px;margin:8px 0;font-weight:500;background:var(--card);min-height:62px;cursor:pointer}
+.radio:has(input:checked){border-color:var(--accent);background:var(--soft);font-weight:700}
 .radio input{width:26px;height:26px;min-height:0;flex:none;accent-color:var(--accent)}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
-nav.tabs button{flex:1;max-width:200px;border:0;border-radius:0;background:transparent;flex-direction:column;gap:0;padding:8px 0;font-size:.85rem;color:var(--sub);min-height:76px}
-nav.tabs button span{font-size:1.4rem}
-nav.tabs button[aria-current=page]{color:var(--accent);font-weight:800;box-shadow:inset 0 4px 0 var(--accent)}
-#toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:14px 20px;border-radius:16px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;width:max-content;max-width:92vw;text-align:center}
+nav.tabs{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:576px;margin:0 auto;background:var(--card);border-radius:28px;box-shadow:var(--shadow),0 0 0 1px var(--line);display:flex;padding:6px;gap:2px;z-index:6}
+nav.tabs button{flex:1;background:transparent;border-radius:22px;flex-direction:column;gap:2px;padding:8px 0;font-size:.74rem;font-weight:600;color:var(--sub);min-height:64px}
+nav.tabs .ic{width:1.5rem;height:1.5rem}
+nav.tabs button[aria-current=page]{background:var(--soft);color:var(--accent);font-weight:800}
+#toast{position:fixed;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:14px 22px;border-radius:20px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;width:max-content;max-width:92vw;text-align:center;z-index:9;box-shadow:var(--shadow)}
 #toast.on{opacity:1}
-@media(prefers-reduced-motion:reduce){#toast{transition:none}}
-.chat{display:flex;flex-direction:column;gap:12px}
-.msg{max-width:90%;padding:12px 16px;border-radius:20px;white-space:pre-wrap;overflow-wrap:anywhere}
-.msg.me{align-self:flex-end;background:var(--accent);color:var(--accent-ink);border-bottom-right-radius:6px}
-.msg.bot{align-self:flex-start;background:var(--card);border:2px solid var(--line);border-bottom-left-radius:6px}
-.chat .card{margin:0}
-.chat .say{align-self:stretch;justify-content:flex-start;text-align:left;background:var(--soft);border-color:transparent}
-#chatBar{position:fixed;left:0;right:0;bottom:calc(78px + env(safe-area-inset-bottom));background:var(--bg);border-top:2px solid var(--line);padding:10px 12px}
-#chatBar form{display:flex;gap:8px;max-width:600px;margin:0 auto}
-#chatBar input{flex:1;min-width:0}
-#chatBar button{padding:12px 16px;flex:none}
-body.chatting{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
-body.chatting #toast{bottom:calc(190px + env(safe-area-inset-bottom))}
+.chat{display:flex;flex-direction:column;gap:10px}
+.chat .pill{align-self:flex-end}
+.botrow{display:flex;gap:8px;align-items:flex-end;max-width:94%}
+.mini{width:36px;height:36px;flex:none;border-radius:50%}
+.mini:not(:empty){background:var(--soft);display:grid;place-items:center}
+.mini svg{width:28px;height:28px}
+.msg{padding:13px 18px;border-radius:24px;white-space:pre-wrap;overflow-wrap:anywhere;animation:pop .22s ease-out}
+.msg.me{align-self:flex-end;max-width:86%;background:var(--accent);color:var(--accent-ink);border-bottom-right-radius:8px}
+.msg.bot{background:var(--card);box-shadow:var(--shadow);border-bottom-left-radius:8px}
+.chat>.card{margin:2px 0 2px 44px;animation:pop .22s ease-out}
+.chat .rowitem{font-size:.95rem;font-weight:600;min-height:60px}
+.dots{display:inline-flex;gap:6px;padding:8px 2px}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--sub);animation:blink 1.2s infinite}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,60%,100%{opacity:.25}30%{opacity:1}}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+#chatBar{position:fixed;left:12px;right:12px;bottom:calc(102px + env(safe-area-inset-bottom));z-index:6}
+#chatBar form{display:flex;align-items:center;gap:6px;max-width:576px;margin:0 auto;background:var(--card);border-radius:999px;padding:6px;box-shadow:var(--shadow),0 0 0 1px var(--line)}
+#chatBar input{flex:1;min-width:0;border:0;background:transparent;min-height:52px;padding:0 10px}
+#chatBar input:focus-visible{outline:0}
+#chatBar form:focus-within{box-shadow:var(--shadow),0 0 0 2.5px var(--accent)}
+button.round{width:52px;height:52px;min-height:0;padding:0;border-radius:50%;flex:none}
+body.chatting{padding-bottom:calc(196px + env(safe-area-inset-bottom))}
+body.chatting #toast{bottom:calc(176px + env(safe-area-inset-bottom))}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header class="top"><h1>🧡 다정이</h1><button class="ghost" data-go="chat" id="homeBtn" hidden>← 처음으로</button></header>
+<header class="top"><span class="mascot"></span><div class="who"><h1>다정이</h1><p>곁에서 챙겨 드려요</p></div><button class="ghost" data-go="chat" id="homeBtn" hidden></button></header>
 <main id="app"></main>
-<nav class="tabs" aria-label="메뉴">
-  <button data-go="chat"><span>💬</span>이야기</button>
-  <button data-go="home"><span>📋</span>골라서 하기</button>
-  <button data-go="tasks"><span>✅</span>챙길 일</button>
-  <button data-go="watch"><span>👀</span>지켜보기</button>
-</nav>
+<nav class="tabs" aria-label="메뉴"></nav>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="config.js"></script>
 <script>
 'use strict';
+/* ---------- 그림 ---------- */
+const ICONS = {
+  chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+  grid: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
+  check: '<circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/>',
+  eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
+  send: '<path d="M12 19V5m-6 6 6-6 6 6"/>',
+  phone: '<path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4.5 5.5a2 2 0 0 1 2-2z"/>',
+  calendar: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8.5 3v4m7-4v4"/>',
+  calplus: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8.5 3v4m7-4v4M12 10.5v6m-3-3h6"/>',
+  headset: '<path d="M5 14v-2a7 7 0 0 1 14 0v2"/><rect x="3.5" y="13" width="4" height="6" rx="2"/><rect x="16.5" y="13" width="4" height="6" rx="2"/><path d="M18.5 19c0 1.5-2 2-4.5 2"/>',
+  heart: '<path d="M12 20s-7.5-4.7-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.3 12 20 12 20z"/>',
+  cart: '<path d="M3 4h2.5l2 11h10l2-8H7"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',
+  box: '<path d="M12 3 4 7v10l8 4 8-4V7l-8-4zM4 7l8 4 8-4M12 11v10"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  ticket: '<path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4V8z"/><path d="M14 6.5v11" stroke-dasharray="2 2.6"/>',
+  mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="3"/><path d="m4.5 8 7.5 5.5L19.5 8"/>',
+  doc: '<path d="M7 3.5h7l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-9.5A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M14 3.5v4h4M9 12h6M9 16h6"/>',
+  users: '<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17.5" cy="9.5" r="2.5"/><path d="M17.5 14.5a4.5 4.5 0 0 1 4 5.5"/>',
+  bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15l1.5-2z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+  speaker: '<path d="M4 9.5h3l5-4v13l-5-4H4v-5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  share: '<path d="M20.5 3.5 10 14M20.5 3.5 14 20.5l-4-6.5-6.5-4 17-6.5z"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
+  back: '<path d="M15 5l-7 7 7 7"/>', chev: '<path d="m9 5 7 7-7 7"/>', plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 16.8v.2"/>'
+};
+const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ICONS.help}</svg>`;
+// 다정이 얼굴: 잘 익은 감
+const MASCOT = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 13c15 0 26 9 26 23S47 59 32 59 6 50 6 36s11-23 26-23z" fill="#f6924a"/><path d="M14 30c3-7 9-10 15-11" stroke="#fbb780" stroke-width="3" stroke-linecap="round" fill="none"/><rect x="30.5" y="5" width="3" height="7" rx="1.5" fill="#6b4a2a"/><path d="M32 10c4 3 10 2 14 5-4 3-9 4-14 4s-10-1-14-4c4-3 10-2 14-5z" fill="#5a8f3d"/><ellipse cx="24" cy="37" rx="2.7" ry="3.5" fill="#3a2414"/><ellipse cx="40" cy="37" rx="2.7" ry="3.5" fill="#3a2414"/><circle cx="17.5" cy="44" r="3.6" fill="#ee6a4c" opacity=".55"/><circle cx="46.5" cy="44" r="3.6" fill="#ee6a4c" opacity=".55"/><path d="M27 44.5q5 4.5 10 0" stroke="#3a2414" stroke-width="2.3" fill="none" stroke-linecap="round"/></svg>';
+
 /* ---------- 유틸 ---------- */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -122,7 +182,7 @@ const canSpeak = 'speechSynthesis' in window;
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 function speak(text) {
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text.replace(/[·👉]/g, ' ')); u.lang = 'ko-KR'; u.rate = 0.9;
+  const u = new SpeechSynthesisUtterance(text.replace(/·/g, ' ')); u.lang = 'ko-KR'; u.rate = 0.9;
   speechSynthesis.speak(u);
 }
 function listen(input) {
@@ -144,11 +204,11 @@ function addTask(t) { const task = {id: uid(), done: false, created: Date.now(),
 const NAME = {k: 'name', label: '성함이 어떻게 되세요?', ph: '예: 김영희', remember: true, opt: true};
 const PHONE = {k: 'phone', label: '전화번호를 아시면 적어 주세요', type: 'tel', ph: '예: 02-123-4567', opt: true, hint: '모르시면 비워 두세요. 제가 찾아 드릴게요.'};
 const callLinks = (place, phone) => phone
-  ? [{label: '📞 지금 전화 걸기', href: telHref(phone), primary: true}]
-  : [{label: '🔎 전화번호 찾아보기', href: naver(place + ' 전화번호'), primary: true}];
+  ? [{label: '지금 전화 걸기', href: telHref(phone), primary: true}]
+  : [{label: '전화번호 찾아보기', href: naver(place + ' 전화번호'), primary: true}];
 const ACTIONS = {
   reserve: {
-    title: '병원 · 식당 예약 전화', emoji: '🏥',
+    title: '병원 · 식당 예약 전화', icon: 'calplus',
     fields: [{k: 'place', label: '어디에 예약하실 건가요?', ph: '예: ○○내과, △△식당'}, PHONE, {k: 'when', label: '언제로 잡아 드릴까요?', type: 'datetime-local'}, {k: 'people', label: '몇 분이 가세요?', type: 'number', ph: '예: 2', opt: true}, NAME, {k: 'memo', label: '따로 부탁하실 말씀이 있으세요?', type: 'textarea', ph: '예: 무릎이 아파서요, 조용한 자리로 부탁해요', opt: true}],
     run: v => ({
       heading: `${v.place} 예약 전화`, lead: '전화가 연결되면 아래 글을 그대로 읽으시면 돼요.',
@@ -158,7 +218,7 @@ const ACTIONS = {
     })
   },
   cs: {
-    title: '고객센터 문의 · 환불', emoji: '🎧',
+    title: '고객센터 문의 · 환불', icon: 'headset',
     fields: [{k: 'place', label: '어느 회사에 연락하실 건가요?', ph: '예: ○○홈쇼핑'}, PHONE, {k: 'type', label: '어떤 일로 연락하세요?', type: 'select', opts: ['물어볼 게 있어요', '돈을 돌려받고 싶어요', '주문을 취소하고 싶어요', '물건을 바꾸거나 돌려보내고 싶어요']}, {k: 'content', label: '무슨 일이 있으셨어요?', type: 'textarea', ph: '예: 받은 물건이 깨져 있었어요'}, {k: 'order', label: '주문번호를 아시면 적어 주세요', ph: '모르시면 비워 두세요', opt: true}, NAME],
     run: v => {
       const kind = {'물어볼 게 있어요': ['문의', '확인 부탁드립니다.'], '돈을 돌려받고 싶어요': ['환불', '환불해 주시고, 돈이 언제 들어오는지도 알려 주세요.'], '주문을 취소하고 싶어요': ['주문 취소', '주문을 취소해 주세요.'], '물건을 바꾸거나 돌려보내고 싶어요': ['교환·반품', '교환이나 반품을 어떻게 하면 되는지 알려 주세요.']}[v.type];
@@ -171,17 +231,17 @@ const ACTIONS = {
     }
   },
   hello: {
-    title: '가족 · 지인에게 전화', emoji: '💬',
+    title: '가족 · 지인에게 전화', icon: 'heart',
     fields: [{k: 'who', label: '누구에게 전화하실 건가요?', ph: '예: 큰딸, 박 여사'}, {...PHONE, hint: '적어 두시면 버튼 한 번으로 걸 수 있어요.'}, {k: 'memo', label: '잊지 않고 전할 말씀이 있으세요?', type: 'textarea', ph: '예: 이번 주말에 올 수 있는지', opt: true}, {k: 'when', label: '언제 전화하실 건가요?', type: 'datetime-local', opt: true, hint: '시간을 정해 두시면 그때 알려 드릴게요.'}],
     run: v => ({
       heading: `${v.who}에게 전화`, lead: '통화하실 때 이것만 챙기시면 돼요.',
       text: `· 안부 인사${v.memo ? `\n· ${v.memo}` : ''}\n· 다음에 또 연락하자는 말씀`,
-      links: v.phone ? [{label: '📞 지금 전화 걸기', href: telHref(v.phone), primary: true}] : [],
+      links: v.phone ? [{label: '지금 전화 걸기', href: telHref(v.phone), primary: true}] : [],
       task: {title: `${v.who}에게 전화하기`, when: v.when}
     })
   },
   price: {
-    title: '물건 싸게 사기', emoji: '🛒',
+    title: '물건 싸게 사기', icon: 'cart',
     fields: [{k: 'item', label: '어떤 물건을 찾으세요?', ph: '예: 전기장판, 무릎 보호대'}, {k: 'want', label: '얼마쯤이면 사실 건가요?', type: 'number', ph: '예: 50000', opt: true}],
     run: v => ({
       heading: `${v.item} 값 비교`, lead: '아래 버튼을 누르면 가게별 값을 바로 보실 수 있어요.',
@@ -191,7 +251,7 @@ const ACTIONS = {
     })
   },
   track: {
-    title: '택배 어디쯤 왔나 보기', emoji: '📦',
+    title: '택배 어디쯤 왔나 보기', icon: 'box',
     fields: [{k: 'carrier', label: '어느 택배 회사인가요?', type: 'select', opts: ['CJ대한통운', '한진택배', '롯데택배', '우체국택배', '로젠택배']}, {k: 'no', label: '운송장 번호를 적어 주세요', ph: '문자로 받은 긴 숫자예요', type: 'tel'}, {k: 'memo', label: '무슨 물건인가요?', ph: '예: 손주 선물', opt: true}],
     run: v => ({
       heading: `${v.memo || '택배'} 어디쯤 왔을까요`, lead: '아래 버튼을 누르면 지금 어디 있는지 나와요.',
@@ -201,24 +261,24 @@ const ACTIONS = {
     })
   },
   depart: {
-    title: '몇 시에 나서면 될까', emoji: '🚌',
+    title: '몇 시에 나서면 될까', icon: 'clock',
     fields: [{k: 'dest', label: '어디로 가세요?', ph: '예: 서울역, ○○병원'}, {k: 'when', label: '몇 시까지 도착하셔야 해요?', type: 'datetime-local'}, {k: 'mins', label: '가는 데 몇 분쯤 걸리나요?', type: 'number', ph: '예: 40'}, {k: 'buffer', label: '여유를 몇 분 둘까요?', type: 'number', ph: '비워 두시면 20분으로 잡을게요', opt: true}],
     run: v => {
       const buf = Number(v.buffer || 20), leave = new Date(new Date(v.when).getTime() - (Number(v.mins) + buf) * 60e3);
       return {
         heading: `${fmt(leave)}에 나서세요`, lead: '서두르지 않으시게 넉넉히 잡았어요.',
-        text: `${v.dest}에 ${fmt(v.when)}까지 가시려면\n가는 시간 ${v.mins}분에 여유 ${buf}분을 더해서\n👉 ${fmt(leave)}에 집을 나서시면 돼요.`,
+        text: `${v.dest}에 ${fmt(v.when)}까지 가시려면\n가는 시간 ${v.mins}분에 여유 ${buf}분을 더해서\n${fmt(leave)}에 집을 나서시면 돼요.`,
         links: [{label: '가는 길 보기 (네이버 지도)', href: 'https://map.naver.com/p/search/' + q(v.dest), primary: true}, {label: '카카오맵으로 보기', href: 'https://map.kakao.com/?q=' + q(v.dest)}],
         task: {title: `이제 나서실 시간이에요 → ${v.dest}`, when: toLocalInput(leave), place: v.dest}
       };
     }
   },
   book: {
-    title: '기차 · 버스 · 숙소 예매', emoji: '🎫',
+    title: '기차 · 버스 · 숙소 예매', icon: 'ticket',
     fields: [{k: 'type', label: '무엇을 예매하실 건가요?', type: 'select', opts: ['기차 (KTX)', '고속버스', '비행기', '숙소']}, {k: 'to', label: '어디로 가세요?', ph: '예: 부산'}, {k: 'from', label: '어디에서 출발하세요?', ph: '예: 서울', opt: true}, {k: 'when', label: '언제 가세요?', type: 'datetime-local', opt: true}],
     run: v => {
       const sites = {
-        '기차 (KTX)': [{label: '코레일에서 예매하기', href: 'https://www.korail.com', primary: true}, {label: 'SRT에서 예매하기', href: 'https://etk.srail.kr'}, {label: '📞 철도 고객센터 1544-7788', href: 'tel:15447788'}],
+        '기차 (KTX)': [{label: '코레일에서 예매하기', href: 'https://www.korail.com', primary: true}, {label: 'SRT에서 예매하기', href: 'https://etk.srail.kr'}, {label: '철도 고객센터 1544-7788', href: 'tel:15447788'}],
         '고속버스': [{label: '고속버스 예매하기', href: 'https://www.kobus.co.kr', primary: true}, {label: '시외버스 예매하기', href: 'https://txbus.t-money.co.kr'}],
         '비행기': [{label: '비행기표 알아보기', href: 'https://flight.naver.com', primary: true}],
         '숙소': [{label: '숙소 알아보기', href: naver(`${v.to} 숙소`), primary: true}, {label: '지도에서 보기', href: 'https://map.naver.com/p/search/' + q(v.to + ' 숙소')}]
@@ -232,28 +292,28 @@ const ACTIONS = {
     }
   },
   reply: {
-    title: '메일 답장 써 드리기', emoji: '✉️',
+    title: '메일 답장 써 드리기', icon: 'mail',
     fields: [{k: 'who', label: '누구에게 보내는 답장인가요?', ph: '예: 김민수 선생님'}, {k: 'type', label: '어떤 답장을 쓰실 건가요?', type: 'select', opts: ['좋다고 하기', '정중하게 거절하기', '날짜를 바꾸자고 하기', '고맙다고 하기']}, {k: 'content', label: '꼭 넣을 말씀이 있으세요?', type: 'textarea', ph: '예: 다음 주 화요일 오후 3시가 좋습니다', opt: true}, {k: 'email', label: '받는 분 메일 주소를 아시면 적어 주세요', type: 'email', ph: 'name@example.com', opt: true}, NAME],
     run: v => {
       const mid = {'좋다고 하기': '말씀해 주신 내용 잘 보았습니다. 기쁜 마음으로 그렇게 하겠습니다.', '정중하게 거절하기': '좋은 말씀 주셔서 고맙습니다. 다만 아쉽게도 이번에는 어려울 것 같습니다. 너그러이 이해해 주시기 바랍니다.', '날짜를 바꾸자고 하기': '말씀하신 날짜는 제가 맞추기 어려워, 다른 날로 바꿀 수 있을지 여쭙니다.', '고맙다고 하기': '도와주신 덕분에 일이 잘 끝났습니다. 진심으로 고맙습니다.'}[v.type];
       const text = `${v.who}께,\n안녕하세요.${v.name ? ` ${v.name}입니다.` : ''}\n\n${mid}${v.content ? `\n\n${v.content}` : ''}\n\n고맙습니다.${v.name ? `\n${v.name} 드림` : ''}`;
       return {
         heading: `${v.who}께 보내는 답장`, lead: '이렇게 써 봤어요. 마음에 드시면 보내세요.', text,
-        links: [{label: '✉️ 메일로 보내기', href: `mailto:${q(v.email || '')}?subject=${q('답장드립니다')}&body=${q(text)}`, primary: true}],
+        links: [{label: '메일로 보내기', href: `mailto:${q(v.email || '')}?subject=${q('답장드립니다')}&body=${q(text)}`, primary: true}],
         task: {title: `${v.who}께 답장 보내기`}
       };
     }
   },
   docs: {
-    title: '서류 떼기 · 받을 돈 찾기', emoji: '🏛️', fields: [],
+    title: '서류 떼기 · 받을 돈 찾기', icon: 'doc', fields: [],
     run: () => ({
       heading: '서류 떼기와 받을 돈 찾기', lead: '나라에서 운영하는 곳으로 바로 이어 드려요. 본인 확인은 직접 하셔야 해요.',
       text: '· 정부24: 주민등록등본 같은 서류를 떼고, 받을 수 있는 나라 혜택도 볼 수 있어요.\n· 홈택스: 돌려받을 세금이 있는지 볼 수 있어요.\n· 계좌정보통합관리: 잊고 있던 통장의 돈을 찾고, 매달 빠져나가는 돈을 정리할 수 있어요.\n\n어려우시면 110번(정부민원안내)에 전화해서 물어보셔도 돼요.',
-      links: [{label: '정부24 열기', href: 'https://www.gov.kr', primary: true}, {label: '홈택스 열기', href: 'https://www.hometax.go.kr'}, {label: '계좌정보통합관리 열기', href: 'https://www.payinfo.or.kr'}, {label: '📞 110번에 전화하기', href: 'tel:110'}]
+      links: [{label: '정부24 열기', href: 'https://www.gov.kr', primary: true}, {label: '홈택스 열기', href: 'https://www.hometax.go.kr'}, {label: '계좌정보통합관리 열기', href: 'https://www.payinfo.or.kr'}, {label: '110번에 전화하기', href: 'tel:110'}]
     })
   },
   meet: {
-    title: '약속 잡기', emoji: '🤝',
+    title: '약속 잡기', icon: 'users',
     fields: [{k: 'name', label: '성함이 어떻게 되세요?', ph: '받는 분께 보여요', remember: true}, {k: 'title', label: '무슨 약속인가요?', ph: '예: 점심 식사, 동창 모임'}, {k: 's1', label: '언제가 괜찮으세요?', type: 'datetime-local'}, {k: 's2', label: '괜찮은 때가 또 있으세요?', type: 'datetime-local', opt: true}, {k: 's3', label: '하나 더 있으면 적어 주세요', type: 'datetime-local', opt: true}, {k: 'places', label: '어디에서 만나실 건가요?', ph: '여러 곳이면 쉼표로 나눠 주세요', opt: true}],
     run: v => {
       const inv = {id: uid(), from: v.name, title: v.title, slots: [v.s1, v.s2, v.s3].filter(Boolean), places: (v.places || '').split(',').map(s => s.trim()).filter(Boolean).slice(0, 5)};
@@ -265,7 +325,7 @@ const ACTIONS = {
     }
   },
   remind: {
-    title: '잊지 않게 알려 드리기', emoji: '🔔',
+    title: '잊지 않게 알려 드리기', icon: 'bell',
     fields: [{k: 'title', label: '무엇을 챙겨 드릴까요?', ph: '예: 혈압약 먹기, 병원 가기'}, {k: 'when', label: '언제 알려 드릴까요?', type: 'datetime-local', opt: true, hint: '비워 두시면 챙길 일에만 적어 둘게요.'}],
     run: v => { addTask({title: v.title, when: v.when}); return {saved: true}; }
   }
@@ -285,14 +345,15 @@ let convo = [];          // AI에게 보내는 대화 기록
 let container = null, busy = false;
 let voiceOn = store.get('voice', false);
 function botSay(text) { chatLog.push({who: 'bot', text}); if (voiceOn && canSpeak) speak(text); }
+const linkHtml = (l, primary) => `<a class="btn ${primary ? 'primary' : ''}" href="${esc(l.href)}" ${/^(tel|mailto):/.test(l.href) ? '' : 'target="_blank" rel="noopener"'}>${ic(/^tel:/.test(l.href) ? 'phone' : /^mailto:/.test(l.href) ? 'mail' : 'globe')}${esc(l.label)}</a>`;
 function cardHtml(c, i) {
   return `<div class="card"><h3>${esc(c.title)}</h3>${c.body ? `<div class="script">${esc(c.body)}</div>` : ''}
     <div class="row col">
-      ${(c.links || []).map((l, n) => `<a class="btn ${n ? '' : 'primary'}" href="${esc(l.href)}" ${/^(tel|mailto):/.test(l.href) ? '' : 'target="_blank" rel="noopener"'}>${esc(l.label)}</a>`).join('')}
-      ${c.shareUrl ? `<button class="primary" data-cardshare="${i}">💌 카톡 · 문자로 보내기</button>` : ''}
-      ${(c.acts || []).map(a => `<button class="primary" data-act="${a}">${ACTIONS[a].emoji} ${ACTIONS[a].title}</button>`).join('')}
-      ${c.body && canSpeak ? `<button data-cardspeak="${i}">🔊 소리 내어 읽어 주기</button>` : ''}
-      ${c.body ? `<button data-cardcopy="${i}">글 복사하기</button>` : ''}
+      ${(c.links || []).map((l, n) => linkHtml(l, !n)).join('')}
+      ${c.shareUrl ? `<button class="primary" data-cardshare="${i}">${ic('share')}카톡 · 문자로 보내기</button>` : ''}
+      ${(c.acts || []).map(a => `<button class="primary" data-act="${a}">${ic(ACTIONS[a].icon)}${ACTIONS[a].title}</button>`).join('')}
+      ${c.body && canSpeak ? `<button data-cardspeak="${i}">${ic('speaker')}소리 내어 읽어 주기</button>` : ''}
+      ${c.body ? `<button data-cardcopy="${i}">${ic('copy')}글 복사하기</button>` : ''}
     </div></div>`;
 }
 // AI가 화면에 카드를 띄우거나 챙길 일을 적을 때 쓰는 도구들. 전화·결제 같은 일은 카드의 버튼을 사용자가 직접 눌러야만 일어납니다.
@@ -397,35 +458,42 @@ function taskHtml(t) {
   return `<div class="card task ${t.done ? 'done' : ''}">
     <input type="checkbox" id="c${t.id}" data-toggle="${t.id}" ${t.done ? 'checked' : ''}>
     <label class="t" for="c${t.id}">${esc(t.title)}
-      ${t.when ? `<div class="due ${isLate(t) ? 'late' : ''}">${esc(fmt(t.when))}${isLate(t) ? ' · 시간이 지났어요' : ''}</div>` : ''}</label>
-    <button class="ghost" data-del="${t.id}" aria-label="${esc(t.title)} 지우기">✕</button></div>`;
+      ${t.when ? `<span class="due ${isLate(t) ? 'late' : ''}">${ic('clock')}${esc(fmt(t.when))}${isLate(t) ? ' · 시간이 지났어요' : ''}</span>` : ''}</label>
+    <button class="ghost icon" data-del="${t.id}" aria-label="${esc(t.title)} 지우기">${ic('x')}</button></div>`;
 }
+const rowItem = a => `<button class="rowitem" data-act="${a}"><span class="chip">${ic(ACTIONS[a].icon)}</span><span class="grow">${ACTIONS[a].title}</span>${ic('chev', 'chev')}</button>`;
+const SUGGEST = [['calplus', '병원에 예약 전화를 하고 싶어요'], ['cart', '물건을 싸게 사고 싶어요'], ['bell', '약 먹을 시간을 알려 주세요'], ['help', '무엇을 도와줄 수 있나요?']];
 const VIEWS = {
   chat() {
     const h = new Date().getHours(), hello = h < 11 ? '안녕히 주무셨어요' : h < 18 ? '안녕하세요' : '저녁은 드셨어요';
     const due = tasks.filter(t => !t.done && (isToday(t) || isLate(t))).length;
+    const bot = (html, face) => `<div class="botrow"><span class="mini">${face ? MASCOT : ''}</span><div class="msg bot">${html}</div></div>`;
+    let afterBot = true;
+    const items = chatLog.map((m, i) => {
+      if (m.card) { afterBot = false; return cardHtml(m.card, i); }
+      if (m.codeForm) { afterBot = false; return `<form id="codeForm" class="card"><label for="code" style="margin-top:0">가족 암호를 적어 주세요</label><input id="code" required autocomplete="off"><div class="row col"><button class="primary">확인</button></div></form>`; }
+      if (m.who === 'me') { afterBot = false; return `<div class="msg me">${esc(m.text)}</div>`; }
+      const out = bot(esc(m.text), !afterBot); afterBot = true; return out;
+    }).join('');
     return `<div class="chat">
-      ${canSpeak ? `<button class="ghost" data-voice style="align-self:flex-end;min-height:44px">🔊 답을 소리로 듣기: ${voiceOn ? '켜짐' : '꺼짐'}</button>` : ''}
-      <div class="msg bot">${profile.name ? `${esc(profile.name)}님, ` : ''}${hello}? 다정이예요.\n무엇을 도와드릴까요? 편하게 말씀해 주세요.${due ? `\n\n오늘 챙기실 일이 ${due}가지 있어요.` : ''}</div>
-      ${chatLog.length ? '' : ['병원에 예약 전화를 하고 싶어요', '물건을 싸게 사고 싶어요', '약 먹을 시간을 알려 주세요', '무엇을 도와줄 수 있나요?'].map(t => `<button class="say" data-say="${t}">${t}</button>`).join('')}
-      ${chatLog.map((m, i) => m.card ? cardHtml(m.card, i) : m.codeForm ? '<form id="codeForm" class="card"><label for="code">가족 암호를 적어 주세요</label><input id="code" required autocomplete="off"><div class="row col"><button class="primary">확인</button></div></form>' : `<div class="msg ${m.who}">${esc(m.text)}</div>`).join('')}
-      ${busy ? '<div class="msg bot">알아보고 있어요. 잠시만 기다려 주세요…</div>' : ''}
+      ${canSpeak ? `<button class="pill" data-voice aria-pressed="${voiceOn}">${ic('speaker')}답을 소리로 듣기 ${voiceOn ? '켜짐' : '꺼짐'}</button>` : ''}
+      ${bot(`${profile.name ? `${esc(profile.name)}님, ` : ''}${hello}?\n무엇을 도와드릴까요? 편하게 말씀해 주세요.${due ? `\n\n오늘 챙기실 일이 ${due}가지 있어요.` : ''}`, true)}
+      ${chatLog.length ? '' : `<div class="card list">${SUGGEST.map(([icon, t]) => `<button class="rowitem" data-say="${t}"><span class="chip">${ic(icon)}</span><span class="grow">${t}</span></button>`).join('')}</div>`}
+      ${items}
+      ${busy ? bot('<span class="dots" role="status" aria-label="알아보고 있어요"><i></i><i></i><i></i></span>', !afterBot) : ''}
     </div>
     <div id="chatBar"><form id="chatForm">
-      ${SR ? '<button type="button" data-mic="chatInput" aria-label="말로 하기">🎤</button>' : ''}
+      ${SR ? `<button type="button" class="round" data-mic="chatInput" aria-label="말로 하기">${ic('mic')}</button>` : ''}
       <input id="chatInput" aria-label="다정이에게 할 말" placeholder="여기에 적으세요" autocomplete="off" ${busy ? 'disabled' : ''}>
-      <button class="primary" ${busy ? 'disabled' : ''}>보내기</button></form></div>`;
+      <button class="round primary" aria-label="보내기" ${busy ? 'disabled' : ''}>${ic('send')}</button></form></div>`;
   },
   home() {
     const open = tasks.filter(t => !t.done);
     const today = open.filter(t => isToday(t) || isLate(t)).sort((a, b) => new Date(a.when) - new Date(b.when));
     return `<h2>하실 일을 골라 주세요</h2>
-    ${open.length ? `<div class="card"><h3>오늘 챙기실 일</h3>${today.length
-        ? today.slice(0, 4).map(t => `<p>· ${esc(t.title)}<br><span class="due ${isLate(t) ? 'late' : ''}">${esc(fmt(t.when))}</span></p>`).join('')
-        : '<p class="sub">오늘 시간 맞춰 하실 일은 없어요.</p>'}
+    ${today.length ? `<div class="card"><h3>오늘 챙기실 일</h3>${today.slice(0, 4).map(t => `<p style="margin:10px 0 0">${esc(t.title)}<span class="due ${isLate(t) ? 'late' : ''}">${ic('clock')}${esc(fmt(t.when))}</span></p>`).join('')}
       <div class="row col"><button data-go="tasks">챙길 일 ${open.length}가지 모두 보기</button></div></div>` : ''}
-    ${CATS.map(c => `<div class="card"><h3>${c.name}</h3>
-      ${c.acts.map(a => `<button class="big" data-act="${a}"><span class="e">${ACTIONS[a].emoji}</span>${ACTIONS[a].title}</button>`).join('')}</div>`).join('')}
+    ${CATS.map(c => `<p class="sect">${c.name}</p><div class="card list">${c.acts.map(rowItem).join('')}</div>`).join('')}
     <p class="note">다정이는 전화나 주문을 대신 해 드리지는 못해요. 하실 말씀을 미리 적어 드리고, 버튼 한 번으로 이어 드려요.</p>`;
   },
   form() {
@@ -436,13 +504,14 @@ const VIEWS = {
       ? f.opts.map((o, i) => `<label class="radio"><input type="radio" name="${f.k}" value="${esc(o)}" ${(view.vals[f.k] ? view.vals[f.k] === o : !i) ? 'checked' : ''}>${esc(o)}</label>`).join('')
       : f.type === 'textarea' ? `<textarea ${common} placeholder="${esc(f.ph || '')}">${val}</textarea>`
       : `<input ${common} type="${f.type || 'text'}" ${f.type === 'number' ? 'inputmode="numeric" min="0"' : ''} placeholder="${esc(f.ph || '')}" value="${val}" autocomplete="off">`;
-    const mic = SR && (!f.type || f.type === 'textarea') ? `<div class="row"><button type="button" data-mic="f_${f.k}">🎤 말로 하기</button></div>` : '';
-    return `<p class="sub">${a.emoji} ${a.title} · ${n}가지 중 ${view.step + 1}번째</p>
+    const mic = SR && (!f.type || f.type === 'textarea') ? `<div class="row"><button type="button" data-mic="f_${f.k}">${ic('mic')}말로 하기</button></div>` : '';
+    return `<p class="sub" style="margin-top:14px">${a.title} · ${n}가지 중 ${view.step + 1}번째</p>
+      <div class="prog" role="presentation"><i style="width:${Math.round((view.step + 1) / n * 100)}%"></i></div>
       <form id="actForm" novalidate>
-      <h2>${f.type === 'select' ? f.label : `<label for="f_${f.k}" style="margin:0">${f.label}</label>`}</h2>
+      <h2 style="margin-top:22px">${f.type === 'select' ? f.label : `<label for="f_${f.k}" style="margin:0;font-weight:inherit">${f.label}</label>`}</h2>
       ${f.opt ? `<p class="sub">${f.hint || '안 적으셔도 괜찮아요. 그냥 넘어가셔도 돼요.'}</p>` : ''}
       ${input}${mic}
-      <div class="row col"><button class="primary">${last ? '다 됐어요' : '다음으로'}</button>
+      <div class="row col" style="margin-top:22px"><button class="primary">${last ? '다 됐어요' : '다음으로'}</button>
         ${view.step ? '<button type="button" data-prev>앞으로 돌아가기</button>' : ''}
         <button type="button" class="ghost" data-go="home">그만두기</button></div></form>`;
   },
@@ -452,13 +521,13 @@ const VIEWS = {
       ${r.lead ? `<p>${esc(r.lead)}</p>` : ''}
       <div class="script" id="resText">${esc(r.text)}</div>
       <div class="row col">
-        ${r.shareUrl ? '<button class="primary" data-share>💌 카톡 · 문자로 보내기</button>' : ''}
-        ${r.links.map(l => `<a class="btn ${l.primary ? 'primary' : ''}" href="${esc(l.href)}" ${/^(tel|mailto):/.test(l.href) ? '' : 'target="_blank" rel="noopener"'}>${esc(l.label)}</a>`).join('')}
-        ${canSpeak ? '<button data-speak>🔊 소리 내어 읽어 주기</button>' : ''}
-        ${r.shareUrl ? '<button data-copyurl>주소 복사하기</button>' : '<button data-copytext>글 복사하기</button>'}
-        ${r.task ? (view.saved ? '<p>✅ 챙길 일에 적어 뒀어요.</p>' : '<button data-savetask>✅ 챙길 일에 적어 두기</button>') : ''}
-        ${r.task && r.task.when ? '<button data-resics>📅 달력에 넣기</button>' : ''}
-        <button class="ghost" data-go="chat">← 처음으로</button>
+        ${r.shareUrl ? `<button class="primary" data-share>${ic('share')}카톡 · 문자로 보내기</button>` : ''}
+        ${r.links.map(l => linkHtml(l, l.primary)).join('')}
+        ${canSpeak ? `<button data-speak>${ic('speaker')}소리 내어 읽어 주기</button>` : ''}
+        ${r.shareUrl ? `<button data-copyurl>${ic('copy')}주소 복사하기</button>` : `<button data-copytext>${ic('copy')}글 복사하기</button>`}
+        ${r.task ? (view.saved ? '<p class="sub" style="text-align:center">챙길 일에 적어 뒀어요.</p>' : `<button data-savetask>${ic('check')}챙길 일에 적어 두기</button>`) : ''}
+        ${r.task && r.task.when ? `<button data-resics>${ic('calendar')}달력에 넣기</button>` : ''}
+        <button class="ghost" data-go="chat">${ic('back')}처음으로</button>
       </div>`;
   },
   tasks() {
@@ -466,31 +535,31 @@ const VIEWS = {
     const done = tasks.filter(t => t.done);
     const perm = 'Notification' in window ? Notification.permission : 'unsupported';
     return `<h2>챙길 일</h2>
-      ${perm === 'default' ? '<div class="card"><p>시간이 되면 소리로 알려 드릴까요?</p><div class="row col"><button class="primary" data-notify>네, 알려 주세요</button></div></div>' : ''}
-      ${open.length ? '<p class="sub">다 하신 일은 네모 칸을 눌러 주세요.</p>' + open.map(taskHtml).join('') : '<p>남은 일이 없어요. 편히 쉬세요.</p>'}
-      <div class="row col"><button class="primary" data-act="remind">＋ 챙길 일 적기</button></div>
-      ${done.length ? `<h2>다 하신 일</h2>${done.map(taskHtml).join('')}<div class="row col"><button data-cleardone>다 하신 일 지우기</button></div>` : ''}
+      ${perm === 'default' ? `<div class="card"><p style="margin-top:0">시간이 되면 소리로 알려 드릴까요?</p><div class="row col"><button class="primary" data-notify>${ic('bell')}네, 알려 주세요</button></div></div>` : ''}
+      ${open.length ? '<p class="sub">다 하신 일은 동그라미를 눌러 주세요.</p>' + open.map(taskHtml).join('') : '<div class="card"><p style="margin:0">남은 일이 없어요. 편히 쉬세요.</p></div>'}
+      <div class="row col"><button class="primary" data-act="remind">${ic('plus')}챙길 일 적기</button></div>
+      ${done.length ? `<p class="sect">다 하신 일</p>${done.map(taskHtml).join('')}<div class="row col"><button data-cleardone>다 하신 일 지우기</button></div>` : ''}
       <p class="note">알림은 다정이를 켜 두셨을 때 울려요. 병원처럼 꼭 지켜야 하는 날은 가족에게도 한 번 알려 두세요.</p>`;
   },
   watch() {
     return `<h2>지켜볼 곳</h2>
       <p>접수 날짜나 공지처럼 자주 들여다봐야 하는 인터넷 주소를 모아 두세요. 버튼 한 번으로 열어 드려요.</p>
-      <form id="watchForm"><label for="w_note">무엇을 보시려는 건가요?</label><input id="w_note" required placeholder="예: 복지관 강좌 접수">
+      ${watches.map(w => `<div class="card"><h3>${esc(w.note || w.url)}</h3><span class="due">${ic('clock')}${w.seen ? `마지막으로 본 때: ${esc(fmt(w.seen))}` : '아직 열어 보지 않으셨어요'}</span>
+        <div class="row"><a class="btn primary grow" href="${esc(w.url)}" target="_blank" rel="noopener" data-seen="${w.id}">${ic('globe')}열어 보기</a><button data-delwatch="${w.id}">지우기</button></div></div>`).join('')}
+      <form id="watchForm" class="card"><h3>새로 모아 두기</h3><label for="w_note">무엇을 보시려는 건가요?</label><input id="w_note" required placeholder="예: 복지관 강좌 접수">
         <label for="w_url">인터넷 주소</label><input id="w_url" type="url" required placeholder="https://" autocomplete="off">
-        <div class="row col"><button class="primary">모아 두기</button></div></form>
-      ${watches.map(w => `<div class="card"><h3>${esc(w.note || w.url)}</h3><div class="due">${w.seen ? `마지막으로 본 때: ${esc(fmt(w.seen))}` : '아직 열어 보지 않으셨어요'}</div>
-        <div class="row"><a class="btn primary" href="${esc(w.url)}" target="_blank" rel="noopener" data-seen="${w.id}">열어 보기</a><button data-delwatch="${w.id}">지우기</button></div></div>`).join('')}
+        <div class="row col"><button class="primary">${ic('plus')}모아 두기</button></div></form>
       <p class="note">지금은 직접 열어서 보시는 방식이에요. 내용이 바뀌면 저절로 알려 드리는 것은 아직 준비하고 있어요.</p>`;
   },
   invite() {
     const i = view.inv;
-    return `<h2>🤝 ${esc(i.from)}님이 약속을 잡자고 하세요</h2>
-      <p><strong>${esc(i.title)}</strong></p>
+    return `<h2>${esc(i.from)}님이 약속을 잡자고 하세요</h2>
+      <div class="script">${esc(i.title)}</div>
       <form id="inviteForm"><label>편한 때를 골라 주세요</label>
         ${i.slots.map((s, n) => `<label class="radio"><input type="radio" name="slot" value="${n}" ${n ? '' : 'checked'}>${esc(fmt(s))}</label>`).join('')}
         ${i.places.length ? `<label>만날 곳</label>${i.places.map((p, n) => `<label class="radio"><input type="radio" name="place" value="${n}" ${n ? '' : 'checked'}>${esc(p)}</label>`).join('')}` : ''}
         <label for="i_name">성함을 적어 주세요</label><input id="i_name" name="name" required value="${esc(profile.name)}">
-        <div class="row col"><button class="primary">이때로 할게요</button></div></form>
+        <div class="row col" style="margin-top:22px"><button class="primary">이때로 할게요</button></div></form>
       <p class="note">맞는 때가 없으면 ${esc(i.from)}님께 전화로 말씀해 주세요.</p>`;
   },
   replied() {
@@ -498,14 +567,14 @@ const VIEWS = {
     return `<h2>답장을 만들었어요</h2>
       <div class="script">${esc(r.title)}\n${esc(fmt(r.slot))}${r.place ? `\n${esc(r.place)}` : ''}</div>
       <p>아래 버튼으로 ${esc(r.to)}님께 답장을 보내 주세요. 챙길 일에도 적어 뒀어요.</p>
-      <div class="row col"><button class="primary" data-share>💌 카톡 · 문자로 답장 보내기</button><button data-copyurl>주소 복사하기</button><button data-repics>📅 달력에 넣기</button></div>`;
+      <div class="row col"><button class="primary" data-share>${ic('share')}카톡 · 문자로 답장 보내기</button><button data-copyurl>${ic('copy')}주소 복사하기</button><button data-repics>${ic('calendar')}달력에 넣기</button></div>`;
   },
   confirmed() {
     const r = view.rep;
-    return `<h2>🎉 약속이 정해졌어요</h2>
+    return `<h2>약속이 정해졌어요</h2>
       <div class="script">${esc(r.title)}\n${esc(r.from)}님과\n${esc(fmt(r.slot))}${r.place ? `\n${esc(r.place)}` : ''}</div>
       <p>챙길 일에 적어 뒀어요. 그날 잊지 않게 알려 드릴게요.</p>
-      <div class="row col"><button class="primary" data-repics>📅 달력에 넣기</button><button data-go="tasks">챙길 일 보기</button></div>`;
+      <div class="row col"><button class="primary" data-repics>${ic('calendar')}달력에 넣기</button><button data-go="tasks">챙길 일 보기</button></div>`;
   }
 };
 
@@ -611,7 +680,7 @@ function checkDue() {
     if (isNaN(due) || due > now) return;
     t.notified = true; changed = true;
     if (now - due > 12 * 3600e3) return; // 한참 지난 일은 조용히 넘어가요
-    toast('⏰ ' + t.title);
+    toast(t.title);
     if ('Notification' in window && Notification.permission === 'granted') { try { new Notification('다정이가 알려 드려요', {body: t.title, icon: 'icon-192.png'}); } catch {} }
   });
   if (changed) { saveTasks(); if (['home', 'tasks'].includes(view.name)) render(); }
@@ -619,6 +688,9 @@ function checkDue() {
 setInterval(checkDue, 20000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkDue(); });
 
+$('.mascot').innerHTML = MASCOT;
+$('#homeBtn').innerHTML = ic('back') + '처음으로';
+$('nav.tabs').innerHTML = [['chat', 'chat', '이야기'], ['home', 'grid', '골라서 하기'], ['tasks', 'check', '챙길 일'], ['watch', 'eye', '지켜보기']].map(([go, icon, label]) => `<button data-go="${go}">${ic(icon)}${label}</button>`).join('');
 if (!handleHash()) render();
 checkDue();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
