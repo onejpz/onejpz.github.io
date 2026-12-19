@@ -1,0 +1,12 @@
+{
+  "entries": [
+    {
+      "id": "h-sample-1",
+      "recordId": "r-sample-2",
+      "revision": 2,
+      "at": "2026-01-02T03:10:00.000Z",
+      "reason": "OCR이 7을 1로 읽음. 사진과 대조해 수정",
+      "changes": [ { "field": "후보 나 득표", "before": 102, "after": 702 } ]
+    }
+  ]
+}

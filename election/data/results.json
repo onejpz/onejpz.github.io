@@ -1,0 +1,36 @@
+{
+  "sample": true,
+  "election": { "name": "예시 선거 (화면 확인용 가짜 데이터)", "date": "2026-01-01" },
+  "records": [
+    {
+      "id": "r-sample-1",
+      "precinct": { "sido": "예시도", "sigungu": "예시시", "dong": "가나동", "name": "가나동 제1투표구" },
+      "counts": { "candidates": [ { "name": "후보 가", "votes": 812 }, { "name": "후보 나", "votes": 745 }, { "name": "후보 다", "votes": 96 } ], "invalid": 21, "total": 1674 },
+      "source": { "type": "photo-ocr", "label": "예시 개표상황표 사진" },
+      "collectedAt": "2026-01-02",
+      "sha256": "0899cd856fba9b131050135138cd87c5e5222f0a0657b94730901988d5cabdbb",
+      "confirmations": ["135d8a8973e20504128d5cd120c595f52de486831e1b2660ae75d2e45a9f6cb7", "987b3a5e7445eb177d328ce3ead31640437e9051922178d4d0148dd87fe40ea5"],
+      "revision": 1
+    },
+    {
+      "id": "r-sample-2",
+      "precinct": { "sido": "예시도", "sigungu": "예시시", "dong": "가나동", "name": "가나동 제2투표구" },
+      "counts": { "candidates": [ { "name": "후보 가", "votes": 640 }, { "name": "후보 나", "votes": 702 }, { "name": "후보 다", "votes": 58 } ], "invalid": 14, "total": 1414 },
+      "source": { "type": "photo-ocr", "label": "예시 개표상황표 사진" },
+      "collectedAt": "2026-01-02",
+      "sha256": "2be9fec91c2c7e4b40fedb0d2bf11da0f6fe4a7047946e3bd492a7377e7c6154",
+      "confirmations": ["b04cebe2b80f4814f8ab70b5726e16e582cacafd976b85ab1576b07cd75ee3ab"],
+      "revision": 2
+    },
+    {
+      "id": "r-sample-3",
+      "precinct": { "sido": "예시도", "sigungu": "예시시", "dong": "다라동", "name": "다라동 제1투표구" },
+      "counts": { "candidates": [ { "name": "후보 가", "votes": 455 }, { "name": "후보 나", "votes": 498 }, { "name": "후보 다", "votes": 41 } ], "invalid": 9, "total": 1030 },
+      "source": { "type": "photo-ocr", "label": "예시 개표상황표 사진" },
+      "collectedAt": "2026-01-02",
+      "sha256": "73014671303fd8235351b0a5e8aa8c6c6d19caf70d0d13900454afde0083d2a4",
+      "confirmations": ["d0074b2081e89eba317f7feedbfbe2c8fea765799bcc98e0f64ea902c2fe9926", "48182bdd2a110b52bb2dd7691f37dde7efdc2d49062ed3302ed1afc6bc5819bf"],
+      "revision": 1
+    }
+  ]
+}

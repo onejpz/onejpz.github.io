@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>사진 올리기 · 투표구 개표 기록</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>사진 올리기</h1>
+  <p class="lead">개표상황표 사진에서 숫자만 읽습니다. 사진은 이 기기 안에서만 처리됩니다.</p>
+
+  <section class="card">
+    <h2><span class="step">1</span>사진 고르기</h2>
+    <label>개표상황표 사진 <input type="file" id="file" accept="image/*"></label>
+    <dl class="meta" id="fileMeta" hidden>
+      <dt>원본 SHA-256</dt><dd><code id="hash"></code></dd>
+      <dt>EXIF</dt><dd>삭제됨 (위치·기기·촬영 시각 정보 없이 화소만 남김)</dd>
+    </dl>
+  </section>
+
+  <section class="card" id="regionCard" hidden>
+    <h2><span class="step">2</span>가릴 곳과 숫자 영역 확인</h2>
+    <p class="muted">이름·서명란은 자동으로 모자이크됩니다. 사진에 맞지 않으면 버튼을 고른 뒤 사진 위를 끌어서 영역을 다시 그리세요. 숫자 영역 밖은 읽지 않습니다.</p>
+    <div class="actions">
+      <button id="modeMask" aria-pressed="false">모자이크 영역 그리기</button>
+      <button id="modeNum" aria-pressed="true">숫자 영역 그리기</button>
+      <button id="reset">자동 영역으로 되돌리기</button>
+    </div>
+    <canvas id="view"></canvas>
+    <div class="legend">
+      <span><i style="border-color:#d33"></i>모자이크 (이름·서명)</span>
+      <span><i style="border-color:#1f6fe0"></i>숫자 영역 (OCR)</span>
+    </div>
+    <div class="actions">
+      <button class="primary" id="ocr">숫자 읽기</button>
+      <span class="muted" id="ocrState"></span>
+    </div>
+  </section>
+
+  <form class="card" id="form" hidden>
+    <h2><span class="step">3</span>숫자 확인 후 저장</h2>
+    <p class="muted" id="ocrRaw"></p>
+    <div class="grid2">
+      <label>시·도 <input type="text" id="sido" required></label>
+      <label>구·시·군 <input type="text" id="sigungu" required></label>
+      <label>읍·면·동 <input type="text" id="dong" required></label>
+      <label>투표구 이름 <input type="text" id="pname" required placeholder="예: 가나동 제1투표구"></label>
+    </div>
+    <div id="cands"></div>
+    <div class="actions"><button type="button" id="addCand">후보 추가</button></div>
+    <div class="grid2">
+      <label>무효 <input type="number" id="invalid" min="0" required></label>
+      <label>투표수 <input type="number" id="total" min="0" required></label>
+    </div>
+    <label>출처 <input type="text" id="source" required value="개표상황표 사진"></label>
+    <p class="check" id="sumLine"></p>
+    <div class="actions"><button class="primary">저장 (검토 중으로 등록)</button></div>
+    <p class="muted">저장하면 "검토 중"이 되고, 다른 사람 1명이 더 확인하면 "확정"이 됩니다. 원본 사진은 저장하지 않고, 모자이크한 사본만 남깁니다.</p>
+  </form>
+</main>
+
+<script src="vendor/tesseract/tesseract.min.js"></script>
+<script type="module">
+import { checksum } from './core.js';
+import * as store from './store.js';
+import { el, num, header } from './ui.js';
+
+header('upload.html');
+const $ = (id) => document.getElementById(id);
+const view = $('view');
+const clean = document.createElement('canvas'); // EXIF 없는 화소 + 모자이크. 보관·OCR에는 이것만 쓴다.
+let src = null;       // 원본 화소 (메모리에만 있음)
+let fileHash = null;
+let regions = [];
+let mode = 'num';
+
+// 서명·날인란은 표 아래쪽에 있으므로 기본으로 아래 띠를 가린다.
+const defaults = () => [
+  { type: 'mask', x: 0, y: 0.78, w: 1, h: 0.22 },
+  { type: 'num', x: 0.5, y: 0.2, w: 0.45, h: 0.55 },
+];
+
+$('file').onchange = async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  fileHash = await store.sha256(await file.arrayBuffer());
+  const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  const scale = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
+  src = document.createElement('canvas');
+  src.width = Math.round(bmp.width * scale);
+  src.height = Math.round(bmp.height * scale);
+  src.getContext('2d').drawImage(bmp, 0, 0, src.width, src.height);
+  bmp.close();
+  regions = defaults();
+  $('hash').textContent = fileHash;
+  $('fileMeta').hidden = false;
+  $('regionCard').hidden = false;
+  draw();
+};
+
+function draw() {
+  const W = src.width, H = src.height;
+  clean.width = W; clean.height = H;
+  const c = clean.getContext('2d');
+  c.drawImage(src, 0, 0);
+  const tiny = document.createElement('canvas');
+  for (const r of regions.filter((r) => r.type === 'mask')) {
+    const [x, y, w, h] = [r.x * W, r.y * H, r.w * W, r.h * H].map(Math.round);
+    if (w < 2 || h < 2) continue;
+    const block = Math.max(16, Math.round(Math.max(W, H) / 40));
+    tiny.width = Math.max(1, Math.round(w / block));
+    tiny.height = Math.max(1, Math.round(h / block));
+    tiny.getContext('2d').drawImage(src, x, y, w, h, 0, 0, tiny.width, tiny.height);
+    c.imageSmoothingEnabled = false;
+    c.drawImage(tiny, 0, 0, tiny.width, tiny.height, x, y, w, h);
+    c.imageSmoothingEnabled = true;
+  }
+  view.width = W; view.height = H;
+  const v = view.getContext('2d');
+  v.drawImage(clean, 0, 0);
+  v.lineWidth = Math.max(3, W / 300);
+  v.setLineDash([v.lineWidth * 3, v.lineWidth * 2]);
+  for (const r of regions) {
+    v.strokeStyle = r.type === 'mask' ? '#d33' : '#1f6fe0';
+    v.strokeRect(r.x * W, r.y * H, r.w * W, r.h * H);
+  }
+}
+
+function setMode(m) {
+  mode = m;
+  $('modeMask').setAttribute('aria-pressed', m === 'mask');
+  $('modeNum').setAttribute('aria-pressed', m === 'num');
+}
+$('modeMask').onclick = () => setMode('mask');
+$('modeNum').onclick = () => setMode('num');
+$('reset').onclick = () => { regions = defaults(); draw(); };
+
+// 끌어서 영역 그리기. 숫자 영역은 하나만 두고, 모자이크 영역은 계속 추가된다.
+let drag = null;
+const pos = (e) => {
+  const b = view.getBoundingClientRect();
+  return { x: Math.min(1, Math.max(0, (e.clientX - b.left) / b.width)), y: Math.min(1, Math.max(0, (e.clientY - b.top) / b.height)) };
+};
+view.onpointerdown = (e) => {
+  view.setPointerCapture(e.pointerId);
+  const p = pos(e);
+  if (mode === 'num') regions = regions.filter((r) => r.type !== 'num');
+  drag = { start: p, region: { type: mode, x: p.x, y: p.y, w: 0, h: 0 } };
+  regions.push(drag.region);
+};
+view.onpointermove = (e) => {
+  if (!drag) return;
+  const p = pos(e), s = drag.start;
+  Object.assign(drag.region, { x: Math.min(s.x, p.x), y: Math.min(s.y, p.y), w: Math.abs(p.x - s.x), h: Math.abs(p.y - s.y) });
+  draw();
+};
+view.onpointerup = () => {
+  if (!drag) return;
+  if (drag.region.w < 0.02 || drag.region.h < 0.02) regions = regions.filter((r) => r !== drag.region);
+  drag = null;
+  draw();
+};
+
+// 숫자 영역만 잘라 OCR한다. 엔진과 언어 파일은 이 사이트에 들어 있어 외부로 나가는 요청이 없다.
+$('ocr').onclick = async () => {
+  const r = regions.find((r) => r.type === 'num');
+  if (!r) { $('ocrState').textContent = '숫자 영역을 먼저 그려 주세요.'; return; }
+  $('ocr').disabled = true;
+  $('ocrState').textContent = '읽는 중… 0%';
+  try {
+    const W = clean.width, H = clean.height;
+    const crop = document.createElement('canvas');
+    const k = 1; // 확대하면 글자가 너무 커져 인식률이 떨어진다
+    crop.width = Math.round(r.w * W * k); crop.height = Math.round(r.h * H * k);
+    const cc = crop.getContext('2d');
+    cc.filter = 'grayscale(1) contrast(1.4)';
+    cc.drawImage(clean, r.x * W, r.y * H, r.w * W, r.h * H, 0, 0, crop.width, crop.height);
+    const base = new URL('vendor/tesseract/', location.href).href;
+    const worker = await Tesseract.createWorker('eng', 1, {
+      workerPath: base + 'worker.min.js', corePath: base, langPath: base, gzip: true, workerBlobURL: false,
+      logger: (m) => { if (m.status === 'recognizing text') $('ocrState').textContent = `읽는 중… ${Math.round(m.progress * 100)}%`; },
+    });
+    await worker.setParameters({ tessedit_char_whitelist: '0123456789,', tessedit_pageseg_mode: '11' });
+    const { data } = await worker.recognize(crop);
+    await worker.terminate();
+    const numbers = (data.text.match(/\d[\d,]*/g) ?? []).map((t) => Number(t.replace(/,/g, ''))).filter(Number.isFinite);
+    fill(numbers);
+    $('ocrState').textContent = `숫자 ${numbers.length}개를 읽었습니다. 아래에서 사진과 대조해 주세요.`;
+  } catch (err) {
+    $('ocrState').textContent = '자동으로 읽지 못했습니다. 아래에 직접 입력해 주세요.';
+    fill([]);
+  }
+  $('ocr').disabled = false;
+};
+
+// 읽은 순서대로 후보 득표, 무효, 투표수에 넣는다. 사람이 반드시 확인한다.
+function fill(numbers) {
+  $('form').hidden = false;
+  $('ocrRaw').textContent = numbers.length
+    ? `OCR이 읽은 숫자: ${numbers.map(num).join(' · ')} — 순서대로 후보 득표, 무효, 투표수에 넣었습니다.`
+    : '';
+  const nCand = Math.max(2, numbers.length - 2);
+  $('cands').replaceChildren();
+  for (let i = 0; i < nCand; i++) addCand('', numbers.length >= nCand + 2 ? numbers[i] : '');
+  if (numbers.length >= nCand + 2) {
+    $('invalid').value = numbers[nCand];
+    $('total').value = numbers[nCand + 1];
+  }
+  updateSum();
+  $('form').scrollIntoView({ behavior: 'smooth' });
+}
+
+function addCand(name, votes) {
+  const row = el('div', { className: 'row' },
+    el('label', { textContent: '후보 이름' }, el('input', { type: 'text', required: true, value: name, className: 'cname' })),
+    el('label', { textContent: '득표' }, el('input', { type: 'number', min: 0, required: true, value: votes, className: 'cvotes' })),
+    el('button', { type: 'button', textContent: '삭제', onclick: () => { row.remove(); updateSum(); } }));
+  $('cands').append(row);
+}
+$('addCand').onclick = () => addCand('', '');
+
+function readCounts() {
+  const rows = [...$('cands').children];
+  return {
+    candidates: rows.map((r) => ({ name: r.querySelector('.cname').value.trim(), votes: r.querySelector('.cvotes').valueAsNumber })),
+    invalid: $('invalid').valueAsNumber, total: $('total').valueAsNumber,
+  };
+}
+
+function updateSum() {
+  const c = readCounts();
+  const line = $('sumLine');
+  if ([...c.candidates.map((x) => x.votes), c.invalid, c.total].some(Number.isNaN)) {
+    line.className = 'check'; line.textContent = '숫자를 모두 넣으면 자동으로 검산합니다.';
+    return;
+  }
+  const s = checksum(c);
+  line.className = `check ${s.ok ? 'ok' : 'bad'}`;
+  line.textContent = s.ok
+    ? `검산 일치: 득표합 + 무효 = 투표수 (${num(c.total)})`
+    : `입력 오류 의심: 득표합 + 무효 = ${num(s.expected)}, 투표수는 ${num(c.total)} (차이 ${s.diff > 0 ? '+' : ''}${num(s.diff)})`;
+}
+$('form').oninput = updateSum;
+
+$('form').onsubmit = async (e) => {
+  e.preventDefault();
+  const counts = readCounts();
+  if (counts.candidates.length === 0) { alert('후보를 1명 이상 넣어 주세요.'); return; }
+  if (!checksum(counts).ok && !confirm('득표합 + 무효가 투표수와 맞지 않습니다. "입력 오류 의심"으로 저장할까요?')) return;
+  const record = await store.addRecord({
+    precinct: { sido: $('sido').value.trim(), sigungu: $('sigungu').value.trim(), dong: $('dong').value.trim(), name: $('pname').value.trim() },
+    counts,
+    source: { type: 'photo-ocr', label: $('source').value.trim() },
+    sha256: fileHash,
+  });
+  const blob = await new Promise((ok) => clean.toBlob(ok, 'image/jpeg', 0.85));
+  await store.putImage(record.id, blob);
+  src = null;
+  location.href = 'index.html';
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>투표구 개표 기록</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1 id="title">개표 결과</h1>
+  <p class="lead">투표구별 집계 숫자와 확인 상태입니다.</p>
+  <div id="notice"></div>
+  <div class="tiles" id="tiles"></div>
+  <div id="list"></div>
+  <div class="actions"><button id="export">내 기기의 입력 내보내기 (JSON)</button></div>
+</main>
+<script type="module">
+import { STATUS, statusOf, checksum, sumVotes } from './core.js';
+import * as store from './store.js';
+import { el, num, badge, header } from './ui.js';
+
+header('index.html');
+const list = document.getElementById('list');
+
+function card(r, data) {
+  const c = r.counts;
+  const sum = checksum(c);
+  const p = r.precinct;
+  const box = el('section', { className: 'card' });
+  box.append(el('div', { className: 'card-head' },
+    el('div', {}, el('h2', { textContent: p.name }), el('small', { textContent: `${p.sido} ${p.sigungu} ${p.dong}` })),
+    badge(r)));
+
+  const t = el('table', {}, el('tr', {}, el('th', { textContent: '후보' }), el('th', { textContent: '득표' })));
+  for (const cand of c.candidates) t.append(el('tr', {}, el('td', { textContent: cand.name }), el('td', { textContent: num(cand.votes) })));
+  t.append(el('tr', {}, el('td', { textContent: '무효' }), el('td', { textContent: num(c.invalid) })));
+  t.append(el('tr', { className: 'total' }, el('td', { textContent: '투표수' }), el('td', { textContent: num(c.total) })));
+  box.append(t);
+
+  box.append(el('p', {
+    className: `check ${sum.ok ? 'ok' : 'bad'}`,
+    textContent: sum.ok
+      ? `검산 일치: 득표합 ${num(sumVotes(c))} + 무효 ${num(c.invalid)} = ${num(c.total)}`
+      : `검산 불일치: 득표합 ${num(sumVotes(c))} + 무효 ${num(c.invalid)} = ${num(sum.expected)}, 투표수는 ${num(c.total)} (차이 ${sum.diff > 0 ? '+' : ''}${num(sum.diff)})`,
+  }));
+
+  const revs = r.revision - 1;
+  const meta = el('dl', { className: 'meta' });
+  const add = (k, v) => meta.append(el('dt', { textContent: k }), el('dd', {}, v));
+  add('출처', r.source.label);
+  add('수집일', r.collectedAt);
+  add('확인', `${new Set(r.confirmations).size}명 (2명이면 확정)`);
+  add('원본 SHA-256', el('code', { textContent: r.sha256 }));
+  add('수정', revs ? el('a', { href: `history.html#${r.id}`, textContent: `${revs}회 · 변경 이력 보기` }) : '없음');
+  box.append(meta);
+
+  store.getImage(r.id).then((blob) => {
+    if (blob) meta.after(el('img', { className: 'thumb', src: URL.createObjectURL(blob), alt: `${p.name} 개표상황표 (이름·서명 모자이크)` }));
+  }).catch(() => {});
+
+  const actions = el('div', { className: 'actions' });
+  const confirmBtn = el('button', { className: 'primary', textContent: '숫자가 맞습니다 (확인)' });
+  confirmBtn.disabled = !sum.ok || statusOf(r) === STATUS.CONFIRMED;
+  confirmBtn.onclick = async () => {
+    if (!(await store.confirm(r))) alert('이 기기에서는 이미 확인했습니다. 확정하려면 다른 사람의 확인이 필요합니다.');
+    render();
+  };
+  const editBtn = el('button', { textContent: '숫자 수정' });
+  editBtn.onclick = () => { actions.replaceWith(editForm(r)); };
+  actions.append(confirmBtn, editBtn);
+  box.append(actions);
+  return box;
+}
+
+function editForm(r) {
+  const form = el('form', {});
+  const inputs = r.counts.candidates.map((cand) => {
+    const i = el('input', { type: 'number', min: 0, required: true, value: cand.votes });
+    form.append(el('label', { textContent: `${cand.name} 득표` }, i));
+    return i;
+  });
+  const invalid = el('input', { type: 'number', min: 0, required: true, value: r.counts.invalid });
+  const total = el('input', { type: 'number', min: 0, required: true, value: r.counts.total });
+  const reason = el('input', { type: 'text', required: true, placeholder: '예: OCR이 7을 1로 읽음' });
+  form.append(
+    el('label', { textContent: '무효' }, invalid),
+    el('label', { textContent: '투표수' }, total),
+    el('label', { textContent: '수정 사유 (변경 이력에 공개됩니다)' }, reason),
+    el('p', { className: 'muted', textContent: '이전 값은 지워지지 않고 변경 이력에 남습니다. 수정하면 확인을 처음부터 다시 받습니다.' }),
+  );
+  const cancel = el('button', { type: 'button', textContent: '취소' });
+  cancel.onclick = render;
+  form.append(el('div', { className: 'actions' }, el('button', { className: 'primary', textContent: '수정 저장' }), cancel));
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const counts = {
+      candidates: r.counts.candidates.map((cand, i) => ({ name: cand.name, votes: inputs[i].valueAsNumber })),
+      invalid: invalid.valueAsNumber, total: total.valueAsNumber,
+    };
+    await store.amend(r, counts, reason.value.trim());
+    render();
+  };
+  return form;
+}
+
+async function render() {
+  const data = await store.load();
+  document.getElementById('title').textContent = data.election.name;
+  document.getElementById('notice').replaceChildren(...(data.sample
+    ? [el('p', { className: 'notice', textContent: '아래 숫자는 화면 확인용 예시입니다. 실제 선거 결과가 아닙니다.' })] : []));
+  const count = (s) => data.records.filter((r) => statusOf(r) === s).length;
+  document.getElementById('tiles').replaceChildren(
+    ...[['투표구', data.records.length], [STATUS.CONFIRMED, count(STATUS.CONFIRMED)],
+      [STATUS.REVIEW, count(STATUS.REVIEW)], [STATUS.SUSPECT, count(STATUS.SUSPECT)]]
+      .map(([k, v]) => el('div', { className: 'tile' }, el('b', { textContent: v }), el('span', { textContent: k }))));
+  const order = [STATUS.SUSPECT, STATUS.REVIEW, STATUS.CONFIRMED];
+  const sorted = [...data.records].sort((a, b) => order.indexOf(statusOf(a)) - order.indexOf(statusOf(b)) || a.precinct.name.localeCompare(b.precinct.name, 'ko'));
+  list.replaceChildren(...sorted.map((r) => card(r, data)));
+}
+
+document.getElementById('export').onclick = async () => {
+  for (const [name, text] of Object.entries(await store.exportData())) {
+    const a = el('a', { href: URL.createObjectURL(new Blob([text], { type: 'application/json' })), download: name });
+    a.click();
+  }
+};
+
+render();
+</script>
+</body>
+</html>
