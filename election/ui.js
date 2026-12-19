@@ -16,7 +16,7 @@ export function badge(record) {
 }
 
 export function header(current) {
-  const pages = [['index.html', '개표 결과'], ['upload.html', '사진 올리기'], ['history.html', '변경 이력']];
+  const pages = [['index.html', '개표 결과'], ['upload.html', '사진 올리기'], ['history.html', '고친 기록']];
   const bar = el('div', {}, el('strong', { textContent: '투표구 개표 기록' }));
   for (const [href, label] of pages) {
     const a = el('a', { href, textContent: label });

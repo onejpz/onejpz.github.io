@@ -4,43 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>변경 이력 · 투표구 개표 기록</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<title>고친 기록 · 투표구 개표 기록</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
-  <h1>변경 이력</h1>
-  <p class="lead">숫자를 고칠 때마다 이전 값과 사유가 여기에 남습니다. 지우거나 덮어쓰지 않습니다.</p>
+  <h1>고친 기록</h1>
+  <p class="lead">숫자를 고치면 고치기 전 숫자와 이유가 여기에 남습니다. 지우거나 덮어쓸 수 없습니다.</p>
   <div id="list"></div>
 </main>
-<script type="module">
-import * as store from './store.js';
-import { el, num, header } from './ui.js';
-
-header('history.html');
-const data = await store.load();
-const byId = Object.fromEntries(data.records.map((r) => [r.id, r]));
-const only = location.hash.slice(1);
-const entries = data.history.filter((h) => !only || h.recordId === only);
-const list = document.getElementById('list');
-
-if (only) list.append(el('p', {}, el('a', { href: 'history.html', textContent: '전체 이력 보기', onclick: () => setTimeout(() => location.reload()) })));
-if (entries.length === 0) list.append(el('p', { className: 'muted', textContent: '변경 이력이 없습니다.' }));
-
-for (const h of entries) {
-  const r = byId[h.recordId];
-  const box = el('section', { className: 'card' });
-  box.append(el('div', { className: 'card-head' },
-    el('div', {}, el('h2', { textContent: r ? r.precinct.name : h.recordId }),
-      el('small', { textContent: `${new Date(h.at).toLocaleString('ko-KR')} · ${h.revision - 1}번째 수정` }))));
-  const t = el('table', {}, el('tr', {}, el('th', { textContent: '항목' }), el('th', { textContent: '이전 → 이후' })));
-  for (const c of h.changes) {
-    t.append(el('tr', {}, el('td', { textContent: c.field }),
-      el('td', { className: 'change' }, el('s', { textContent: num(c.before) }), ` → ${num(c.after)}`)));
-  }
-  box.append(t, el('p', { className: 'muted', textContent: `사유: ${h.reason}` }));
-  list.append(box);
-}
-</script>
+<script type="module" src="history.js"></script>
 </body>
 </html>

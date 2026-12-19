@@ -1,6 +1,6 @@
 {
   "sample": true,
-  "election": { "name": "예시 선거 (화면 확인용 가짜 데이터)", "date": "2026-01-01" },
+  "election": { "name": "예시 선거 (화면 확인용 가짜 데이터)", "date": "2026-01-01", "candidates": ["후보 가", "후보 나", "후보 다"] },
   "records": [
     {
       "id": "r-sample-1",
